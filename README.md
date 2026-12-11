@@ -31,6 +31,8 @@ GitHub Releases から Windows 用をダウンロードしてください。
 
 Windows 10 では WebView2 が必要です。インストーラはオフラインで WebView2 を導入できます。ポータブル版を使う場合は、事前に Microsoft Edge WebView2 Runtime をインストールしてください。
 
+> インストーラはコード署名を行っていないため、SmartScreen の警告が表示される場合があります。「詳細情報」→「実行」で続行できます。
+
 ---
 
 ## `.glx` の例
