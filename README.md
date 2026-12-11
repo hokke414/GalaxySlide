@@ -26,8 +26,8 @@ GalaxySlide は、Figmaのように操作できる視覚エディタと、AIが�
 
 GitHub Releases から Windows 用をダウンロードしてください。
 
-- `GalaxySlide_x.x.x_x64-setup.exe` — NSIS インストーラ（WebView2 オフライン同梱）
-- `GalaxySlide-portable.zip` — ポータブル版（WebView2 がインストール済みの環境向け）
+- `GalaxySlide_x.x.x_x64-setup.exe` — NSIS インストーラ（WebView2 オフライン同梱、約300MB）
+- `GalaxySlide-portable.zip` — ポータブル版（約4MB、WebView2 がインストール済みの環境向け）
 
 Windows 10 では WebView2 が必要です。インストーラはオフラインで WebView2 を導入できます。ポータブル版を使う場合は、事前に Microsoft Edge WebView2 Runtime をインストールしてください。
 
