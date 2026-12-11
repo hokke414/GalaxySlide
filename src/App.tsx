@@ -63,17 +63,27 @@ export function App() {
     return () => window.removeEventListener('beforeunload', handler)
   }, [dirty, session])
 
-  /* Open a .glx passed by Windows (file association) or dropped on the app. */
+  /* Open a .glx passed by Windows (file association), a second instance, or drop. */
   useEffect(() => {
     if (!isTauri()) return
-    let unlisten: (() => void) | undefined
+    let unlistenDrop: (() => void) | undefined
+    let unlistenOpen: (() => void) | undefined
+    let cancelled = false
+
     void (async () => {
       const { invoke } = await import('@tauri-apps/api/core')
+      const { listen } = await import('@tauri-apps/api/event')
       const pending = await invoke<string | null>('native_take_pending_file').catch(() => null)
       if (pending) void openPathFromDisk(pending)
 
+      const openListener = await listen<string>('glx-open-file', (event) => {
+        if (event.payload) void openPathFromDisk(event.payload)
+      })
+      if (cancelled) openListener()
+      else unlistenOpen = openListener
+
       const { getCurrentWebview } = await import('@tauri-apps/api/webview')
-      unlisten = await getCurrentWebview().onDragDropEvent(async (event) => {
+      const dropListener = await getCurrentWebview().onDragDropEvent(async (event) => {
         if (event.payload.type !== 'drop') return
         const paths = event.payload.paths ?? []
         const glx = paths.find((p) => /\.glx$/i.test(p))
@@ -105,8 +115,15 @@ export function App() {
           useEditor.getState().notify(`PPTXを読み込めませんでした: ${(err as Error).message}`, 'error')
         }
       })
+      if (cancelled) dropListener()
+      else unlistenDrop = dropListener
     })()
-    return () => unlisten?.()
+
+    return () => {
+      cancelled = true
+      unlistenDrop?.()
+      unlistenOpen?.()
+    }
   }, [])
 
   useEffect(() => {

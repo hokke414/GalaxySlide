@@ -36,13 +36,13 @@ jobs:
         run: npm ci
 
       - name: Build .exe + installer
-        run: npm run tauri build
+        run: npm run build:win
 
       - name: Create portable zip
         shell: pwsh
         run: |
           $exe = Get-ChildItem "src-tauri/target/release" -Filter *.exe |
-            Where-Object { $_.Name -notmatch 'build-script' } |
+            Where-Object { $_.Name -in @('galaxyslide.exe', 'GalaxySlide.exe') } |
             Select-Object -First 1
           if (-not $exe) { throw "Built exe not found" }
           New-Item -ItemType Directory -Force -Path dist-win | Out-Null

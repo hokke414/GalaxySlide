@@ -50,8 +50,6 @@ interface DragRotateState {
   key: string
 }
 
-type DragState = DragMoveState | DragResizeState | DragRotateState
-
 const normRect = (a: { x: number; y: number }, b: { x: number; y: number }): Rect => ({
   x: Math.min(a.x, b.x),
   y: Math.min(a.y, b.y),
@@ -94,7 +92,6 @@ export function Canvas() {
 
   const viewportRef = useRef<HTMLDivElement | null>(null)
   const stageRef = useRef<HTMLDivElement | null>(null)
-  const dragRef = useRef<DragState | null>(null)
   const spaceRef = useRef(false)
   const autoFitRef = useRef(true)
   const editorRef = useRef<HTMLTextAreaElement | null>(null)
@@ -348,7 +345,6 @@ export function Canvas() {
       targets,
       key: `move-${Date.now()}-${Math.random().toString(36).slice(2)}`,
     }
-    dragRef.current = state
 
     const move = (ev: PointerEvent) => {
       const p = toSlide(ev.clientX, ev.clientY)
@@ -374,7 +370,6 @@ export function Canvas() {
       )
     }
     const up = () => {
-      dragRef.current = null
       setGuides([])
       window.removeEventListener('pointermove', move)
       window.removeEventListener('pointerup', up)
@@ -408,7 +403,6 @@ export function Canvas() {
       targets,
       key: `resize-${Date.now()}-${Math.random().toString(36).slice(2)}`,
     }
-    dragRef.current = drag
 
     const move = (ev: PointerEvent) => {
       const p = toSlide(ev.clientX, ev.clientY)
@@ -456,7 +450,6 @@ export function Canvas() {
       }
     }
     const up = () => {
-      dragRef.current = null
       setGuides([])
       window.removeEventListener('pointermove', move)
       window.removeEventListener('pointerup', up)
@@ -494,7 +487,6 @@ export function Canvas() {
       })),
       key: `rotate-${Date.now()}-${Math.random().toString(36).slice(2)}`,
     }
-    dragRef.current = drag
 
     const move = (ev: PointerEvent) => {
       const pt = toSlide(ev.clientX, ev.clientY)
@@ -531,7 +523,6 @@ export function Canvas() {
       )
     }
     const up = () => {
-      dragRef.current = null
       setGuides([])
       window.removeEventListener('pointermove', move)
       window.removeEventListener('pointerup', up)

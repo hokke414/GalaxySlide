@@ -203,7 +203,7 @@ export function initFileIntegration(): () => void {
   initialized = true
   const onFocus = () => void checkCurrentFile()
   window.addEventListener('focus', onFocus)
-  pollTimer = setInterval(() => void checkCurrentFile(), 4000)
+  pollTimer = setInterval(() => void checkCurrentFile(), 10000)
   return () => {
     initialized = false
     window.removeEventListener('focus', onFocus)

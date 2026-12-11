@@ -5,9 +5,8 @@ import type {
   Element,
   ShapeKind,
   Slide,
-  ThemeKey,
 } from '../model/types'
-import { makeElement, makeSlide, newId } from '../model/defaults'
+import { makeSlide, newId } from '../model/defaults'
 import { createDeckFromTemplate, getTemplate } from '../model/templates'
 import { parseGlx } from '../model/glx'
 
@@ -168,7 +167,6 @@ interface EditorState {
 const MAX_HISTORY = 120
 let lastHistoryKey: string | null = null
 let lastHistoryAt = 0
-let historySeq = 0
 let toastSeq = 0
 
 const initialDeck = createDeckFromTemplate('cover', 'Untitled deck')
@@ -226,16 +224,6 @@ export const useEditor = create<EditorState>((set, get) => {
       }
     })
   }
-
-  const withSlide = (
-    deck: Deck,
-    slideId: string,
-    fn: (slide: Slide) => void,
-  ): void => {
-    const slide = findSlide(deck, slideId)
-    if (slide) fn(slide)
-  }
-
   return {
     session: 'home',
     deck: initialDeck,

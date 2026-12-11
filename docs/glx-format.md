@@ -370,7 +370,7 @@ Merged cells and rich per-cell formatting are not supported. PPTX import convert
 - Leading/trailing blank lines in text content are trimmed; internal line breaks are preserved.
 - Duplicate `id` values are renamed with a warning. Missing ids are generated on load (and omitted again on save).
 - Malformed XML is reported with a line number and the file is not opened in the editor.
-- Unknown element tags are skipped with a warning; unknown attributes are ignored.
+- Unknown element tags are skipped with a warning; unknown attributes are ignored. `<script>`, `<style>` and arbitrary HTML are not interpreted — use attributes and `<theme>` instead.
 - Saving from the visual editor writes a canonical form. Comments and unknown attributes are not preserved. Keep durable notes in `name`, `<notes>` or the Git commit message.
 
 Use the CLI validator after manual edits:

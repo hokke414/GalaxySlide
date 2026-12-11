@@ -6,7 +6,7 @@ use serde::Serialize;
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 use std::time::{Duration, UNIX_EPOCH};
-use tauri::{AppHandle, Emitter, State};
+use tauri::{AppHandle, Emitter, Manager, State};
 
 struct WatchState(Mutex<Option<RecommendedWatcher>>);
 
@@ -237,6 +237,15 @@ fn main() {
     });
 
     tauri::Builder::default()
+        .plugin(tauri_plugin_single_instance::init(|app, argv, _cwd| {
+            if let Some(path) = argv.iter().find(|arg| arg.to_lowercase().ends_with(".glx")) {
+                let _ = app.emit("glx-open-file", path.clone());
+            }
+            if let Some(window) = app.get_webview_window("main") {
+                let _ = window.unminimize();
+                let _ = window.set_focus();
+            }
+        }))
         .plugin(tauri_plugin_dialog::init())
         .manage(WatchState::default())
         .manage(PendingFile(Mutex::new(pending)))
