@@ -1,7 +1,7 @@
 {
   "name": "galaxyslide",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "GalaxySlide — an offline Windows slide editor with an AI-friendly, HTML-like .glx format.",
   "type": "module",
   "scripts": {

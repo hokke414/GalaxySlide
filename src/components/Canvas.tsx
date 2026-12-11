@@ -158,6 +158,7 @@ export function Canvas() {
     const vp = viewportRef.current
     if (!vp) return
     const onWheel = (e: WheelEvent) => {
+      if ((e.target as HTMLElement | null)?.closest('.text-editor')) return
       e.preventDefault()
       autoFitRef.current = false
       const state = useEditor.getState()
@@ -381,6 +382,8 @@ export function Canvas() {
   }
 
   const startResize = (handle: ResizeHandle, e: React.PointerEvent) => {
+    e.stopPropagation()
+    e.preventDefault()
     if (!slide) return
     const state = useEditor.getState()
     const els = slide.elements.filter((el) => state.selection.includes(el.id) && !el.locked)
@@ -461,6 +464,8 @@ export function Canvas() {
   }
 
   const startRotate = (e: React.PointerEvent) => {
+    e.stopPropagation()
+    e.preventDefault()
     if (!slide) return
     const state = useEditor.getState()
     const els = slide.elements.filter((el) => state.selection.includes(el.id) && !el.locked)

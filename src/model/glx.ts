@@ -635,7 +635,11 @@ export function parseGlx(text: string): GlxParseResult {
   }
 
   if (!slides.length) {
-    issues.push({ path: 'deck', message: 'スライドが1枚もありません', severity: 'error' })
+    issues.push({
+      path: 'deck',
+      message: 'スライドが1枚もありません（エディタで追加できます）',
+      severity: 'warning',
+    })
   }
 
   const now = new Date().toISOString()

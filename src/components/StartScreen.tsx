@@ -327,7 +327,7 @@ export function StartScreen() {
           <span>GalaxySlide — .glx is an open, human-readable presentation format.</span>
           <div className="right">
             <span>Ctrl/⌘ + K でコマンド</span>
-            <span>v0.1.0</span>
+            <span>v0.1.1</span>
           </div>
         </footer>
       </div>

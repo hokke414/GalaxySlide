@@ -872,6 +872,10 @@ export const useEditor = create<EditorState>((set, get) => {
 
     startPresentation: (index) => {
       const state = get()
+      if (!state.deck.slides.length) {
+        get().notify('発表するスライドがありません', 'info')
+        return
+      }
       const current = Math.max(
         0,
         state.deck.slides.findIndex((s) => s.id === state.currentSlideId),
