@@ -1,0 +1,11 @@
+node_modules/
+dist/
+dist-win/
+src-tauri/target/
+src-tauri/gen/
+*.log
+.DS_Store
+.env
+.env.local
+.vite/
+coverage/

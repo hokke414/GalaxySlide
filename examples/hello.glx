@@ -1,0 +1,48 @@
+<!--
+  GalaxySlide presentation (.glx) — plain text, designed for humans and AI.
+  Canvas coordinates are slide units. Attributes use CSS-like names
+  (left, top, width, height, color, background, font-size, border-radius…).
+  Colors may be CSS values or $theme tokens ($text, $accent, …).
+  Format guide: docs/glx-format.md
+-->
+
+<deck version="1" width="1280" height="720" title="Hello, .glx">
+  <meta author="hokke414">A tiny example deck that shows the .glx markup.</meta>
+  <theme background="#0A0C16" surface="#141A2E" text="#F4F6FF" muted="#98A2C0" accent="#7C5CFF"
+        accent-2="#22D3EE" border="#2A3150"
+        font="'Inter', 'Hiragino Sans', 'Noto Sans JP', system-ui, sans-serif"
+        heading-font="'Inter', 'Hiragino Sans', 'Noto Sans JP', system-ui, sans-serif"
+        mono-font="'JetBrains Mono', 'SFMono-Regular', Menlo, monospace" radius="18" />
+  <slide name="タイトル" background="$background">
+    <notes>最初に結論を1行で。ここはスライドには表示されません。</notes>
+    <ellipse left="-240" top="-300" width="720" height="720" opacity="0.22" blur="90" background="$accent" />
+    <ellipse left="900" top="420" width="620" height="620" opacity="0.16" blur="90" background="$accent2" />
+    <rect left="0" top="0" width="1280" height="6"
+          background="linear-gradient(90deg, #7C5CFF, #22D3EE 55%, #F472B6)" />
+    <text left="88" top="92" width="800" height="24" font-size="14" font-weight="600" color="$accent"
+          letter-spacing="4" font-family="$monoFont">HUMAN × AI PRESENTATION</text>
+    <text left="84" top="220" width="1000" height="240" font-size="104" font-weight="800" color="$text"
+          line-height="1.04" letter-spacing="-4" font-family="$headingFont">Hello, .glx</text>
+    <text left="92" top="500" width="780" height="100" font-size="26" color="$muted" line-height="1.6"><![CDATA[人もAIも、同じファイルを編集する。
+スライドは、コードのように育てられる。]]></text>
+    <rect left="88" top="636" width="1104" height="1" background="$border" />
+    <text left="88" top="660" width="600" height="28" font-size="16" color="$muted" line-height="1.55">GalaxySlide Team</text>
+    <text left="880" top="660" width="312" height="28" font-size="16" color="$muted" text-align="right"
+          font-family="$monoFont">2026 / .glx</text>
+  </slide>
+  <slide name="コードも、文章も" background="$background">
+    <notes>構造はテキスト。だからGitでもAIでも扱いやすい。</notes>
+    <text left="88" top="92" width="900" height="80" font-size="56" font-weight="700" color="$text"
+          font-family="$headingFont">1ブロック = 1要素</text>
+    <text left="88" top="190" width="620" height="120" font-size="20" color="$muted" line-height="1.7"><![CDATA[座標・色・文字サイズはCSS風の属性。
+HTMLのように読めて、JSONのように構造化されている。]]></text>
+    <code left="88" top="330" width="1104" height="300" language="xml" font-size="16" line-numbers="true"
+          background="#0D1120" color="#E6E9F5" border-color="$border" border-width="1" border-radius="16"
+          padding="24"><![CDATA[<text left="88" top="120" width="900" height="140"
+      font-size="72" font-weight="800" color="$text">
+  AI can edit this slide.
+</text>]]></code>
+    <text left="88" top="660" width="1104" height="24" font-size="13" color="$accent"
+          font-family="$monoFont">$ npm run glx -- validate examples/hello.glx</text>
+  </slide>
+</deck>

@@ -1,0 +1,25 @@
+name: Test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - name: Validate example decks
+        run: |
+          npm run glx -- validate examples/hello.glx
+          npm run glx -- validate examples/demo.glx
+          npm run glx -- fmt examples/hello.glx --check
+          npm run glx -- fmt examples/demo.glx --check

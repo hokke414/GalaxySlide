@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0C0E18"/>
+      <stop offset="1" stop-color="#12101F"/>
+    </linearGradient>
+    <linearGradient id="g" x1="180" y1="160" x2="860" y2="880" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#8B6DFF"/>
+      <stop offset="0.55" stop-color="#5B8CFF"/>
+      <stop offset="1" stop-color="#22D3EE"/>
+    </linearGradient>
+    <filter id="glow" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="26" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <rect width="1024" height="1024" rx="232" fill="url(#bg)"/>
+  <rect x="18" y="18" width="988" height="988" rx="220" fill="none" stroke="rgba(255,255,255,.10)" stroke-width="4"/>
+  <g filter="url(#glow)" opacity=".95">
+    <ellipse cx="512" cy="566" rx="338" ry="136" transform="rotate(-20 512 566)" fill="none" stroke="url(#g)" stroke-width="42"/>
+    <ellipse cx="512" cy="520" rx="272" ry="112" transform="rotate(32 512 520)" fill="none" stroke="rgba(255,255,255,.28)" stroke-width="18"/>
+  </g>
+  <circle cx="512" cy="548" r="104" fill="url(#g)"/>
+  <circle cx="512" cy="548" r="46" fill="#0C0E18" opacity=".55"/>
+  <circle cx="812" cy="410" r="34" fill="#22D3EE"/>
+  <circle cx="214" cy="640" r="24" fill="rgba(255,255,255,.72)"/>
+  <circle cx="720" cy="744" r="18" fill="#8B6DFF"/>
+</svg>

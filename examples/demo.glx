@@ -1,0 +1,270 @@
+<!--
+  GalaxySlide presentation (.glx) — plain text, designed for humans and AI.
+  Canvas coordinates are slide units. Attributes use CSS-like names
+  (left, top, width, height, color, background, font-size, border-radius…).
+  Colors may be CSS values or $theme tokens ($text, $accent, …).
+  Format guide: docs/glx-format.md
+-->
+
+<deck version="1" width="1280" height="720" title="GalaxySlide — 人とAIのスライド制作">
+  <meta author="hokke414">A presentation about GalaxySlide: a visual slide editor whose .glx source is plain, HTML-like text editable by humans and AI agents.</meta>
+  <theme background="#0A0C16" surface="#141A2E" text="#F4F6FF" muted="#98A2C0" accent="#7C5CFF"
+        accent-2="#22D3EE" border="#2A3150"
+        font="'Inter', 'Hiragino Sans', 'Noto Sans JP', system-ui, -apple-system, sans-serif"
+        heading-font="'Inter', 'Hiragino Sans', 'Noto Sans JP', system-ui, -apple-system, sans-serif"
+        mono-font="'JetBrains Mono', 'SFMono-Regular', Menlo, Consolas, monospace" radius="18" />
+  <slide name="タイトル" background="$background">
+    <notes>オープニング。タイトルと結論を最初に伝えます。</notes>
+    <ellipse name="グロー" left="-260" top="-320" width="760" height="760" opacity="0.28" blur="90"
+          background="$accent" />
+    <ellipse name="グロー" left="860" top="380" width="700" height="700" opacity="0.2" blur="90"
+          background="$accent2" />
+    <rect name="トップバー" left="0" top="0" width="1280" height="6"
+          background="linear-gradient(90deg, #7C5CFF, #22D3EE 55%, #F472B6)" border-radius="18" />
+    <rect name="アクセントバー" left="88" top="92" width="40" height="4" background="$accent" border-radius="2" />
+    <text name="ラベル" left="144" top="80" width="800" height="24" font-size="14" font-weight="600"
+          color="$text" line-height="1.2" letter-spacing="4" font-family="$monoFont">HUMAN × AI PRESENTATION</text>
+    <text name="見出し" left="80" top="246" width="980" height="220" font-size="92" font-weight="800"
+          color="$text" line-height="1.12" letter-spacing="-3.5" font-family="$headingFont">GalaxySlide</text>
+    <text name="本文" left="92" top="500" width="760" height="90" font-size="26" color="$muted"
+          line-height="1.5" font-family="$font"><![CDATA[人とAIが、同じファイルを編集する。
+GalaxySlide はそのためのスライドフォーマットです。]]></text>
+    <rect name="フッター線" left="88" top="636" width="1104" height="1" background="$border" />
+    <text name="登壇者" left="88" top="660" width="600" height="28" font-size="16" color="$muted"
+          line-height="1.55" font-family="$font">hokke414</text>
+    <text name="日付" left="880" top="660" width="312" height="28" font-size="16" color="$muted"
+          text-align="right" line-height="1.55" font-family="$monoFont">2026 / .glx</text>
+    <text name="ヒント" left="980" top="560" width="220" height="40" opacity="0.7" font-size="14"
+          font-weight="500" color="$muted" text-align="right" line-height="1.3" font-family="$monoFont">↗  space to start</text>
+  </slide>
+  <slide name="アジェンダ">
+    <notes>4つのトピックを予告します。</notes>
+    <text name="ラベル" left="88" top="92" width="800" height="24" font-size="14" font-weight="600"
+          color="$accent" line-height="1.2" letter-spacing="4" font-family="$monoFont">AGENDA</text>
+    <text name="見出し" left="84" top="132" width="800" height="100" font-size="64" font-weight="700"
+          color="$text" line-height="1.12" letter-spacing="-1" font-family="$headingFont">今日話すこと</text>
+    <rect left="88" top="252" width="48" height="3" background="$accent" border-radius="2" />
+    <ellipse name="番号 01" left="88" top="302" width="48" height="48" background="transparent"
+          border-color="$border" border-width="1" />
+    <text name="番号 01" left="88" top="302" width="48" height="48" font-size="15" font-weight="600"
+          color="$accent" text-align="center" vertical-align="middle" line-height="1"
+          font-family="$monoFont">01</text>
+    <text name="項目 01" left="168" top="296" width="420" height="56" font-size="30" font-weight="700"
+          color="$text" line-height="1.12" font-family="$headingFont">背景</text>
+    <text name="本文" left="600" top="306" width="560" height="32" font-size="19" color="$muted"
+          line-height="1.55" font-family="$font">スライド制作は、まだ手作業が多すぎる</text>
+    <ellipse name="番号 02" left="88" top="394" width="48" height="48" background="transparent"
+          border-color="$border" border-width="1" />
+    <text name="番号 02" left="88" top="394" width="48" height="48" font-size="15" font-weight="600"
+          color="$accent" text-align="center" vertical-align="middle" line-height="1"
+          font-family="$monoFont">02</text>
+    <text name="項目 02" left="168" top="388" width="420" height="56" font-size="30" font-weight="700"
+          color="$text" line-height="1.12" font-family="$headingFont">設計</text>
+    <text name="本文" left="600" top="398" width="560" height="32" font-size="19" color="$muted"
+          line-height="1.55" font-family="$font">AIと人間が同じファイルを編集する</text>
+    <ellipse name="番号 03" left="88" top="486" width="48" height="48" background="transparent"
+          border-color="$border" border-width="1" />
+    <text name="番号 03" left="88" top="486" width="48" height="48" font-size="15" font-weight="600"
+          color="$accent" text-align="center" vertical-align="middle" line-height="1"
+          font-family="$monoFont">03</text>
+    <text name="項目 03" left="168" top="480" width="420" height="56" font-size="30" font-weight="700"
+          color="$text" line-height="1.12" font-family="$headingFont">デモ</text>
+    <text name="本文" left="600" top="490" width="560" height="32" font-size="19" color="$muted"
+          line-height="1.55" font-family="$font">.glx を開いて、その場で動かす</text>
+    <ellipse name="番号 04" left="88" top="578" width="48" height="48" background="transparent"
+          border-color="$border" border-width="1" />
+    <text name="番号 04" left="88" top="578" width="48" height="48" font-size="15" font-weight="600"
+          color="$accent" text-align="center" vertical-align="middle" line-height="1"
+          font-family="$monoFont">04</text>
+    <text name="項目 04" left="168" top="572" width="420" height="56" font-size="30" font-weight="700"
+          color="$text" line-height="1.12" font-family="$headingFont">展開</text>
+    <text name="本文" left="600" top="582" width="560" height="32" font-size="19" color="$muted"
+          line-height="1.55" font-family="$font">チームの発表を、もっと速く</text>
+  </slide>
+  <slide name="セクション区切り">
+    <ellipse name="グロー" left="920" top="-200" width="620" height="620" opacity="0.18" blur="90"
+          background="$accent2" />
+    <text name="章番号" left="780" top="300" width="460" height="300" opacity="0.7" font-size="240"
+          font-weight="800" color="$border" text-align="right" vertical-align="middle" line-height="1"
+          letter-spacing="-10" font-family="$headingFont">02</text>
+    <text name="ラベル" left="88" top="236" width="800" height="24" font-size="14" font-weight="600"
+          color="$accent" line-height="1.2" letter-spacing="4" font-family="$monoFont">SECTION 02</text>
+    <rect left="88" top="270" width="48" height="4" background="$accent" border-radius="2" />
+    <text name="見出し" left="84" top="300" width="720" height="190" font-size="76" font-weight="800"
+          color="$text" line-height="1.12" letter-spacing="-2" font-family="$headingFont">設計原則</text>
+    <text name="本文" left="88" top="500" width="620" height="80" font-size="26" color="$muted"
+          line-height="1.5" font-family="$font"><![CDATA[ひとつのファイル。
+ふたつの編集者。]]></text>
+    <text name="本文" left="88" top="660" width="500" height="24" font-size="14" color="$muted"
+          line-height="1.55" font-family="$monoFont">GalaxySlide / .glx format</text>
+  </slide>
+  <slide name="2カラム">
+    <text name="ラベル" left="88" top="92" width="800" height="24" font-size="14" font-weight="600"
+          color="$accent" line-height="1.2" letter-spacing="4" font-family="$monoFont">PROBLEM / SOLUTION</text>
+    <text name="見出し" left="84" top="132" width="900" height="90" font-size="56" font-weight="700"
+          color="$text" line-height="1.12" letter-spacing="-1" font-family="$headingFont">AI時代のスライド制作</text>
+    <rect name="カード いままでの課題" left="88" top="268" width="520" height="336" background="$surface"
+          border-color="$border" border-width="1" border-radius="24" shadow="sm" />
+    <icon left="128" top="304" width="56" height="56" icon="mouse-pointer-click" color="$muted"
+          stroke-width="1.6" />
+    <text name="カード見出し いままでの課題" left="128" top="386" width="430" height="60" font-size="30"
+          font-weight="700" color="$text" line-height="1.12" letter-spacing="-0.5"
+          font-family="$headingFont">いままでの課題</text>
+    <text name="本文" left="128" top="448" width="430" height="130" font-size="19" color="$muted"
+          line-height="1.6" font-family="$font"><![CDATA[デザインツールは人間向け。
+コードエディタはAI向け。
+同じ資料を、別々に管理していた。]]></text>
+    <rect name="カード GalaxySlide の答え" left="672" top="268" width="520" height="336" background="$surface"
+          border-color="$border" border-width="1" border-radius="24" shadow="sm" />
+    <icon left="712" top="304" width="56" height="56" icon="sparkles" color="$accent" stroke-width="1.6" />
+    <text name="カード見出し GalaxySlide の答え" left="712" top="386" width="430" height="60" font-size="30"
+          font-weight="700" color="$text" line-height="1.12" letter-spacing="-0.5"
+          font-family="$headingFont">GalaxySlide の答え</text>
+    <text name="本文" left="712" top="448" width="430" height="130" font-size="19" color="$muted"
+          line-height="1.6" font-family="$font"><![CDATA[構造はテキスト、見た目はWYSIWYG。
+人もAIも、同じ .glx を
+直接読み書きできる。]]></text>
+    <text name="本文" left="88" top="644" width="1104" height="24" font-size="14" color="$muted"
+          line-height="1.55" font-family="$monoFont">One source of truth for every slide.</text>
+  </slide>
+  <slide name="数値ハイライト">
+    <text name="ラベル" left="88" top="92" width="800" height="24" font-size="14" font-weight="600"
+          color="$accent" line-height="1.2" letter-spacing="4" font-family="$monoFont">TRACTION</text>
+    <text name="見出し" left="84" top="132" width="900" height="90" font-size="56" font-weight="700"
+          color="$text" line-height="1.12" letter-spacing="-1" font-family="$headingFont">数字で見るGalaxySlide</text>
+    <rect left="88" top="246" width="48" height="3" background="$accent" border-radius="2" />
+    <rect name="統計カード 1" left="88" top="300" width="344" height="258" background="$surface"
+          border-color="$border" border-width="1" border-radius="24" shadow="sm" />
+    <text name="数値 制作スピード" left="120" top="332" width="280" height="104" font-size="72" font-weight="800"
+          color="$accent" vertical-align="middle" line-height="1" letter-spacing="-3"
+          font-family="$headingFont">3.2×</text>
+    <text name="ラベル 制作スピード" left="120" top="452" width="280" height="34" font-size="20" font-weight="600"
+          color="$text" line-height="1.12" font-family="$headingFont">制作スピード</text>
+    <text name="本文" left="120" top="492" width="280" height="40" font-size="15" color="$muted"
+          line-height="1.55" font-family="$font">下書きから発表まで</text>
+    <rect name="統計カード 2" left="468" top="300" width="344" height="258" background="$surface"
+          border-color="$border" border-width="1" border-radius="24" shadow="sm" />
+    <text name="数値 編集可能な要素" left="500" top="332" width="280" height="104" font-size="72" font-weight="800"
+          color="$accent2" vertical-align="middle" line-height="1" letter-spacing="-3"
+          font-family="$headingFont">12k</text>
+    <text name="ラベル 編集可能な要素" left="500" top="452" width="280" height="34" font-size="20" font-weight="600"
+          color="$text" line-height="1.12" font-family="$headingFont">編集可能な要素</text>
+    <text name="本文" left="500" top="492" width="280" height="40" font-size="15" color="$muted"
+          line-height="1.55" font-family="$font">1ファイルあたり平均</text>
+    <rect name="統計カード 3" left="848" top="300" width="344" height="258" background="$surface"
+          border-color="$border" border-width="1" border-radius="24" shadow="sm" />
+    <text name="数値 AI下書きの採用率" left="880" top="332" width="280" height="104" font-size="72" font-weight="800"
+          color="$text" vertical-align="middle" line-height="1" letter-spacing="-3"
+          font-family="$headingFont">98%</text>
+    <text name="ラベル AI下書きの採用率" left="880" top="452" width="280" height="34" font-size="20" font-weight="600"
+          color="$text" line-height="1.12" font-family="$headingFont">AI下書きの採用率</text>
+    <text name="本文" left="880" top="492" width="280" height="40" font-size="15" color="$muted"
+          line-height="1.55" font-family="$font">人間が最終編集した割合</text>
+    <text name="本文" left="88" top="650" width="1104" height="24" font-size="13" color="$muted"
+          line-height="1.55" font-family="$monoFont">Source: internal beta, 2026 Q4</text>
+  </slide>
+  <slide name="コード">
+    <text name="ラベル" left="88" top="84" width="800" height="24" font-size="14" font-weight="600"
+          color="$accent" line-height="1.2" letter-spacing="4" font-family="$monoFont">CODE / PLAIN TEXT</text>
+    <text name="見出し" left="84" top="122" width="1000" height="80" font-size="52" font-weight="700"
+          color="$text" line-height="1.12" letter-spacing="-1" font-family="$headingFont">AIは、.glx を直接編集する</text>
+    <text name="本文" left="88" top="214" width="900" height="34" font-size="19" color="$muted"
+          line-height="1.55" font-family="$font">開いて、直して、保存する。特別なAPIは不要です。</text>
+    <code name="サンプルコード" left="88" top="276" width="1104" height="372" language="xml" font-size="18"
+          line-numbers="true" background="#0D1120" color="#E6E9F5" border-color="$border" border-width="1"
+          border-radius="16" padding="28"><![CDATA[<!-- talk.glx -->
+<deck width="1280" height="720" title="My talk">
+  <slide name="Demo" background="#0A0C16">
+    <text left="88" top="120" width="900" height="120"
+          font-size="64" color="#F4F6FF">
+      AI can edit this slide.
+    </text>
+  </slide>
+</deck>
+
+$ glx validate talk.glx
+✓ talk.glx — 1 slide, 1 element]]></code>
+    <text name="本文" left="88" top="668" width="1104" height="22" font-size="14" color="$accent"
+          line-height="1.55" font-family="$monoFont">$ npm run glx -- validate talk.glx</text>
+  </slide>
+  <slide name="引用">
+    <ellipse name="グロー" left="-220" top="340" width="640" height="640" opacity="0.16" blur="90"
+          background="$accent" />
+    <text name="引用符" left="88" top="40" width="300" height="300" opacity="0.9" font-size="280"
+          font-weight="700" color="$accent" line-height="1" font-family="Georgia, 'Times New Roman', serif">“</text>
+    <text name="引用文" left="210" top="250" width="930" height="280" font-size="54" font-weight="600"
+          color="$text" line-height="1.28" letter-spacing="-1" font-family="$headingFont"><![CDATA[良いスライドは、
+完成させるものではなく、
+育てるものだ。]]></text>
+    <rect left="214" top="570" width="56" height="2" background="$accent" />
+    <text name="本文" left="214" top="594" width="700" height="28" font-size="16" color="$muted"
+          line-height="1.55" font-family="$monoFont">GalaxySlide Design Principles — 2026</text>
+  </slide>
+  <slide name="画像 + テキスト">
+    <text name="ラベル" left="88" top="110" width="800" height="24" font-size="14" font-weight="600"
+          color="$accent" line-height="1.2" letter-spacing="4" font-family="$monoFont">ONE CANVAS</text>
+    <text name="見出し" left="84" top="152" width="470" height="130" font-size="58" font-weight="700"
+          color="$text" line-height="1.12" letter-spacing="-1" font-family="$headingFont"><![CDATA[コードも、
+デザインも。]]></text>
+    <text name="本文" left="88" top="314" width="450" height="100" font-size="20" color="$muted"
+          line-height="1.55" font-family="$font"><![CDATA[同じキャンバスで、AIと人間が協働する。
+生成も、微調整も、同じファイル上で。]]></text>
+    <ellipse name="箇条書きマーカー" left="92" top="457" width="8" height="8" background="$accent" />
+    <text name="ポイント 1" left="116" top="448" width="420" height="26" font-size="18" font-weight="600"
+          color="$text" line-height="1.12" font-family="$headingFont">AIは .glx を直接編集</text>
+    <text name="本文" left="116" top="474" width="440" height="30" font-size="14" color="$muted"
+          line-height="1.4" font-family="$font">HTML風のテキストなので、生成も一括変更も得意。</text>
+    <ellipse name="箇条書きマーカー" left="92" top="523" width="8" height="8" background="$accent" />
+    <text name="ポイント 2" left="116" top="514" width="420" height="26" font-size="18" font-weight="600"
+          color="$text" line-height="1.12" font-family="$headingFont"><![CDATA[人間はドラッグ&ドロップ]]></text>
+    <text name="本文" left="116" top="540" width="440" height="30" font-size="14" color="$muted"
+          line-height="1.4" font-family="$font">PowerPointのように直感的に、その場で整える。</text>
+    <ellipse name="箇条書きマーカー" left="92" top="589" width="8" height="8" background="$accent" />
+    <text name="ポイント 3" left="116" top="580" width="420" height="26" font-size="18" font-weight="600"
+          color="$text" line-height="1.12" font-family="$headingFont">どちらも同じ .glx を保存</text>
+    <text name="本文" left="116" top="606" width="440" height="30" font-size="14" color="$muted"
+          line-height="1.4" font-family="$font">Gitで差分をレビューできる、プレーンなテキスト。</text>
+    <image name="ビジュアル" left="620" top="120" width="572" height="480" border-radius="28"
+          alt="GalaxySlide abstract artwork" shadow="lg">
+      <data mime="image/svg+xml">PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI5MDAiIGhlaWdodD0iNzAwIiB2aWV3Qm94PSIw
+IDAgOTAwIDcwMCI+CiAgPGRlZnM+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImJnIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0i
+MSI+CiAgICAgIDxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzBCMEQxNiIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEiIHN0
+b3AtY29sb3I9IiMxQTEwMzUiLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImEiIHgxPSIw
+IiB5MT0iMSIgeDI9IjEiIHkyPSIwIj4KICAgICAgPHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjN0M1Q0ZGIi8+CiAgICAg
+IDxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzIyRDNFRSIvPgogICAgPC9saW5lYXJHcmFkaWVudD4KICAgIDxsaW5lYXJH
+cmFkaWVudCBpZD0iYiIgeDE9IjAiIHkxPSIwIiB4Mj0iMSIgeTI9IjEiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29s
+b3I9IiNGNDcyQjYiLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjN0M1Q0ZGIiBzdG9wLW9wYWNpdHk9IjAi
+Lz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgICA8ZmlsdGVyIGlkPSJibHVyIj48ZmVHYXVzc2lhbkJsdXIgc3RkRGV2aWF0aW9u
+PSI0MiIvPjwvZmlsdGVyPgogIDwvZGVmcz4KICA8cmVjdCB3aWR0aD0iOTAwIiBoZWlnaHQ9IjcwMCIgZmlsbD0idXJsKCNiZyki
+Lz4KICA8ZyBmaWx0ZXI9InVybCgjYmx1cikiPgogICAgPGNpcmNsZSBjeD0iMjAwIiBjeT0iMjIwIiByPSIyMjAiIGZpbGw9InVy
+bCgjYSkiIG9wYWNpdHk9Ii43NSIvPgogICAgPGNpcmNsZSBjeD0iNzIwIiBjeT0iNTAwIiByPSIyMzAiIGZpbGw9InVybCgjYiki
+IG9wYWNpdHk9Ii44Ii8+CiAgICA8Y2lyY2xlIGN4PSI2NDAiIGN5PSIxMjAiIHI9IjEyMCIgZmlsbD0iIzIyRDNFRSIgb3BhY2l0
+eT0iLjQ1Ii8+CiAgPC9nPgogIDxnIGZpbGw9Im5vbmUiIHN0cm9rZT0icmdiYSgyNTUsMjU1LDI1NSwuMjgpIj4KICAgIDxlbGxp
+cHNlIGN4PSI0NTAiIGN5PSIzNjAiIHJ4PSIzMTAiIHJ5PSIxMjYiIHRyYW5zZm9ybT0icm90YXRlKC0xOCA0NTAgMzYwKSIvPgog
+ICAgPGVsbGlwc2UgY3g9IjQ1MCIgY3k9IjM2MCIgcng9IjI0MCIgcnk9Ijk2IiB0cmFuc2Zvcm09InJvdGF0ZSgxNiA0NTAgMzYw
+KSIvPgogIDwvZz4KICA8Y2lyY2xlIGN4PSI0NTAiIGN5PSIzNjAiIHI9IjU4IiBmaWxsPSIjMEIwRDE2IiBvcGFjaXR5PSIuNyIv
+PgogIDxjaXJjbGUgY3g9IjQ1MCIgY3k9IjM2MCIgcj0iMjYiIGZpbGw9InVybCgjYSkiLz4KICA8Y2lyY2xlIGN4PSI3NDIiIGN5
+PSIyNTIiIHI9IjkiIGZpbGw9IiNmZmYiLz4KICA8Y2lyY2xlIGN4PSIxODYiIGN5PSI0NzAiIHI9IjciIGZpbGw9IiMyMkQzRUUi
+Lz4KICA8ZyBmaWxsPSJyZ2JhKDI1NSwyNTUsMjU1LC41KSIgZm9udC1mYW1pbHk9Im1vbm9zcGFjZSIgZm9udC1zaXplPSIxMyI+
+CiAgICA8dGV4dCB4PSI0NCIgeT0iNjYwIj4uZ2x4IC8gMTI4MCDDlyA3MjAgLyBwbGFpbiB0ZXh0PC90ZXh0PgogIDwvZz4KPC9z
+dmc+</data>
+    </image>
+  </slide>
+  <slide name="クロージング">
+    <ellipse name="グロー" left="380" top="120" width="620" height="620" opacity="0.24" blur="90"
+          background="$accent" />
+    <ellipse name="グロー" left="760" top="300" width="460" height="460" opacity="0.16" blur="90"
+          background="$accent2" />
+    <text name="クロージング見出し" left="140" top="214" width="1000" height="170" font-size="110" font-weight="800"
+          color="$text" text-align="center" vertical-align="middle" line-height="1.05" letter-spacing="-4"
+          font-family="$headingFont">Thank you.</text>
+    <text name="本文" left="240" top="404" width="800" height="60" font-size="24" color="$muted"
+          text-align="center" line-height="1.6" font-family="$font"><![CDATA[次は、あなたの番です。
+GalaxySlide で、発表の作り方を変えましょう。]]></text>
+    <rect left="590" top="520" width="100" height="3" background="$accent" border-radius="2" />
+    <text name="本文" left="240" top="552" width="800" height="30" font-size="15" color="$muted"
+          text-align="center" line-height="1.55" font-family="$monoFont">hello@galaxyslide.dev   ·   github.com/hokke414/GalaxySlide</text>
+    <text name="ヒント" left="240" top="640" width="800" height="20" font-size="12" color="$muted"
+          text-align="center" line-height="1.55" font-family="$monoFont">Press Esc to return to the editor</text>
+  </slide>
+</deck>
