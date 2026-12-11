@@ -155,7 +155,7 @@ All elements support:
 
 | Attribute | Default | Description |
 |---|---|---|
-| `id` | generated | Stable id. Only custom ids are written back by the editor; add one if an agent needs a target. |
+| `id` | generated | Stable id. Only custom ids are written back by the editor; add one if an agent needs a target. Do not use the reserved prefixes `el_` or `sl_`. |
 | `name` | type name | Layer label. Useful in the layer panel and for AI instructions. |
 | `left`, `top` | `0` | Position |
 | `width`, `height` | per type | Size (minimum `1`) |

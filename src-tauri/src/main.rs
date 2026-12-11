@@ -151,8 +151,23 @@ fn native_unwatch_file(state: State<'_, WatchState>) -> Result<(), String> {
     Ok(())
 }
 
-fn git_output(dir: &Path, args: &[&str]) -> Result<std::process::Output, String> {
+fn git_program() -> std::process::Command {
+    #[cfg(target_os = "windows")]
+    {
+        for candidate in [
+            r"C:\Program Files\Git\cmd\git.exe",
+            r"C:\Program Files (x86)\Git\cmd\git.exe",
+        ] {
+            if Path::new(candidate).exists() {
+                return std::process::Command::new(candidate);
+            }
+        }
+    }
     std::process::Command::new("git")
+}
+
+fn git_output(dir: &Path, args: &[&str]) -> Result<std::process::Output, String> {
+    git_program()
         .current_dir(dir)
         .args(args)
         .output()
