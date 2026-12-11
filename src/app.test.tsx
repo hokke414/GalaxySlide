@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, expect, it, beforeAll, afterEach } from 'vitest'
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { App } from './App'
 import { useEditor } from './store/editor'
 
@@ -22,6 +22,7 @@ beforeAll(() => {
 afterEach(() => {
   cleanup()
   useEditor.getState().goHome()
+  useEditor.getState().setShortcutsOpen(false)
 })
 
 describe('app shell', () => {
@@ -48,5 +49,22 @@ describe('app shell', () => {
     await new Promise((r) => setTimeout(r, 20))
     expect(document.querySelector('.palette')).toBeTruthy()
     fireEvent.keyDown(window, { key: 'Escape' })
+  })
+
+  it('does not open the shortcuts dialog at startup and closes it from the close button', () => {
+    act(() => useEditor.getState().setShortcutsOpen(false))
+    render(<App />)
+
+    // The dialog must stay hidden in its initial (closed) state.
+    expect(screen.queryByRole('dialog', { name: 'キーボードショートカット' })).toBeNull()
+
+    // Opening it from the store shows the dialog.
+    act(() => useEditor.getState().setShortcutsOpen(true))
+    expect(screen.getByRole('dialog', { name: 'キーボードショートカット' })).toBeTruthy()
+
+    // The close (×) button hides it again.
+    fireEvent.click(screen.getByRole('button', { name: '閉じる' }))
+    expect(screen.queryByRole('dialog', { name: 'キーボードショートカット' })).toBeNull()
+    expect(useEditor.getState().shortcutsOpen).toBe(false)
   })
 })
