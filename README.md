@@ -24,7 +24,7 @@ GalaxySlide は、Figmaのように操作できる視覚エディタと、AIが�
 
 ## ダウンロード
 
-GitHub Releases から Windows 用をダウンロードしてください。
+[最新の GitHub Release](https://github.com/hokke414/GalaxySlide/releases/latest) から Windows 用をダウンロードしてください。
 
 - `GalaxySlide_x.x.x_x64-setup.exe` — NSIS インストーラ（WebView2 オフライン同梱、約300MB）
 - `GalaxySlide-portable.zip` — ポータブル版（約4MB、WebView2 がインストール済みの環境向け）
