@@ -35,7 +35,17 @@ npx tauri signer generate -w ~/.tauri/galaxyslide.key
 
 ## 3. `tauri.conf.json` の公開鍵を差し替える
 
-`src-tauri/tauri.conf.json` の `plugins.updater.pubkey` はプレースホルダーとして空文字になっています。`~/.tauri/galaxyslide.key.pub` の中身（`untrusted comment:` 行を含む全文）をそのまま貼り付けてください。
+`src-tauri/tauri.conf.json` の `plugins.updater.pubkey` には、`~/.tauri/galaxyslide.key.pub` の中身を **base64 エンコードした文字列** を設定します（このリポジトリでは v0.1.2 時点で設定済みです。鍵を新規作成・ローテーションした場合のみ差し替えてください）。
+
+```bash
+# .pub の内容を改行なしの base64 にする（Linux / WSL）
+base64 -w0 ~/.tauri/galaxyslide.key.pub
+```
+
+```powershell
+# Windows PowerShell
+[Convert]::ToBase64String([IO.File]::ReadAllBytes("$HOME\.tauri\galaxyslide.key.pub"))
+```
 
 ```json
 {
@@ -44,7 +54,7 @@ npx tauri signer generate -w ~/.tauri/galaxyslide.key
       "endpoints": [
         "https://github.com/hokke414/GalaxySlide/releases/latest/download/latest.json"
       ],
-      "pubkey": "untrusted comment: minisign public key ...\nRW...",
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IC4uLgpSVy4uLgo=",
       "windows": {
         "installMode": "passive"
       }
