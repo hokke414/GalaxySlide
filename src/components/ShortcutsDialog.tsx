@@ -34,12 +34,15 @@ const SHORTCUTS: { label: string; keys: string[] }[] = [
 ]
 
 export function ShortcutsDialog() {
-  const open = useShortcuts()
+  const { open, setOpen } = useShortcuts()
+
+  if (!open) return null
+
   return (
     <Modal
       title="キーボードショートカット"
       description="効率よく編集するための一覧です。"
-      onClose={() => open.setOpen(false)}
+      onClose={() => setOpen(false)}
       size="lg"
     >
       <div className="shortcuts-list">
