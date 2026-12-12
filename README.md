@@ -4,7 +4,7 @@
 
 GalaxySlide は、Figmaのように操作できる視覚エディタと、AIが直接読める `.glx` テキストをひとつにした Windows デスクトップアプリです。完全オフラインで動作し、ファイルはただのテキストなので Git でもレビューできます。
 
-> **Status:** v0.1.1 beta / Windows 10・11 (x64) / offline-first
+> **Status:** v0.1.2 beta / Windows 10・11 (x64) / offline-first
 
 ---
 

@@ -319,7 +319,7 @@ async function main() {
     case 'version':
     case '--version':
     case '-v':
-      console.log('0.1.1')
+      console.log('0.1.2')
       return
 
     default:
