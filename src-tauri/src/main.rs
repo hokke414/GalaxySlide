@@ -245,6 +245,53 @@ fn native_show_in_folder(path: String) -> Result<(), String> {
     Ok(())
 }
 
+/// Open an http(s) URL in the user's default browser.
+#[tauri::command]
+fn native_open_external(url: String) -> Result<(), String> {
+    if !(url.starts_with("https://") || url.starts_with("http://")) {
+        return Err("http:// または https:// のURLのみ開けます".to_string());
+    }
+    if url.chars().any(|c| c.is_control()) {
+        return Err("URLに使用できない文字が含まれています".to_string());
+    }
+    #[cfg(target_os = "windows")]
+    {
+        // Avoid `cmd /C start`, which would interpret `&` etc. in the URL.
+        std::process::Command::new("rundll32")
+            .args(["url.dll,FileProtocolHandler", url.as_str()])
+            .spawn()
+            .map_err(|e| e.to_string())?;
+    }
+    #[cfg(target_os = "macos")]
+    {
+        std::process::Command::new("open")
+            .arg(&url)
+            .spawn()
+            .map_err(|e| e.to_string())?;
+    }
+    #[cfg(all(unix, not(target_os = "macos")))]
+    {
+        std::process::Command::new("xdg-open")
+            .arg(&url)
+            .spawn()
+            .map_err(|e| e.to_string())?;
+    }
+    Ok(())
+}
+
+/// Whether `plugins.updater.pubkey` is configured in tauri.conf.json.
+#[tauri::command]
+fn native_updater_configured(app: AppHandle) -> bool {
+    app.config()
+        .plugins
+        .0
+        .get("updater")
+        .and_then(|config| config.get("pubkey"))
+        .and_then(|pubkey| pubkey.as_str())
+        .map(|pubkey| !pubkey.trim().is_empty())
+        .unwrap_or(false)
+}
+
 fn main() {
     let pending = std::env::args().skip(1).find(|arg| {
         let lower = arg.to_lowercase();
@@ -262,6 +309,8 @@ fn main() {
             }
         }))
         .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_updater::Builder::new().build())
+        .plugin(tauri_plugin_process::init())
         .manage(WatchState::default())
         .manage(PendingFile(Mutex::new(pending)))
         .invoke_handler(tauri::generate_handler![
@@ -274,7 +323,9 @@ fn main() {
             native_watch_file,
             native_unwatch_file,
             native_git_diff,
-            native_show_in_folder
+            native_show_in_folder,
+            native_open_external,
+            native_updater_configured
         ])
         .run(tauri::generate_context!())
         .expect("error while running GalaxySlide");

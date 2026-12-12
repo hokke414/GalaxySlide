@@ -16,6 +16,7 @@ import {
   Plus,
   Presentation,
   Redo2,
+  RefreshCw,
   Save,
   Search,
   Sparkles,
@@ -206,6 +207,14 @@ export function CommandPalette() {
         hint: '?',
         icon: <Keyboard size={14} />,
         run: () => state.setShortcutsOpen(true),
+      },
+      {
+        id: 'check-updates',
+        label: 'アップデートを確認',
+        hint: 'デスクトップ版',
+        keywords: 'update upgrade version 更新 アップデート',
+        icon: <RefreshCw size={14} />,
+        run: () => state.setUpdateOpen(true),
       },
       {
         id: 'home',

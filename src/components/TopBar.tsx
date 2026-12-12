@@ -6,6 +6,7 @@ import {
   HelpCircle,
   Play,
   Redo2,
+  RefreshCw,
   Save,
   Search,
   Undo2,
@@ -29,6 +30,7 @@ export function TopBar() {
   const setExportOpen = useEditor((s) => s.setExportOpen)
   const setPaletteOpen = useEditor((s) => s.setPaletteOpen)
   const setShortcutsOpen = useEditor((s) => s.setShortcutsOpen)
+  const setUpdateOpen = useEditor((s) => s.setUpdateOpen)
 
   const [editingTitle, setEditingTitle] = useState(false)
   const [titleDraft, setTitleDraft] = useState(deck.meta.title)
@@ -132,6 +134,14 @@ export function TopBar() {
       </button>
       <button className="icon-btn" onClick={() => setShortcutsOpen(true)} title="ショートカット">
         <HelpCircle size={16} />
+      </button>
+      <button
+        className="icon-btn"
+        onClick={() => setUpdateOpen(true)}
+        title="アップデートを確認"
+        aria-label="アップデートを確認"
+      >
+        <RefreshCw size={16} />
       </button>
       <button className="icon-btn" onClick={() => void openDeckFromDisk()} title=".glx を開く">
         <FolderOpen size={16} />

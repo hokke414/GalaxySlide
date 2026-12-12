@@ -11,6 +11,7 @@ import { Presenter } from './components/Presenter'
 import { Toast } from './components/Toast'
 import { ExternalChangeDialog } from './components/ExternalChangeDialog'
 import { GitDiffDialog } from './components/GitDiffDialog'
+import { UpdateDialog } from './components/UpdateDialog'
 import { Modal } from './components/ui'
 import { initAutosave } from './lib/persistence'
 import {
@@ -159,6 +160,7 @@ export function App() {
         state.shortcutsOpen ||
         state.exportOpen ||
         state.gitDiffOpen ||
+        state.updateOpen ||
         state.externalChange ||
         state.importError
       ) {
@@ -312,6 +314,7 @@ export function App() {
       <ShortcutsDialog />
       <ExternalChangeDialog />
       <GitDiffDialog />
+      <UpdateDialog />
       <Toast />
 
       {importError && (

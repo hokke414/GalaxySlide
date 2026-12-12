@@ -36,9 +36,12 @@ jobs:
         run: npm ci
 
       - name: Build .exe + installer
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
         run: npm run build:win
 
-      - name: Create portable zip
+      - name: Create portable zip + updater manifest
         shell: pwsh
         run: |
           $exe = Get-ChildItem "src-tauri/target/release" -Filter *.exe |
@@ -48,7 +51,40 @@ jobs:
           New-Item -ItemType Directory -Force -Path dist-win | Out-Null
           Copy-Item $exe.FullName "dist-win/GalaxySlide.exe"
           Compress-Archive -Path "dist-win/GalaxySlide.exe" -DestinationPath "GalaxySlide-portable.zip"
-          Copy-Item "src-tauri/target/release/bundle/nsis/*.exe" "dist-win/" -ErrorAction Stop
+
+          # --- updater artifacts -------------------------------------------
+          $setup = Get-ChildItem "src-tauri/target/release/bundle/nsis" -Filter "*-setup.exe" |
+            Select-Object -First 1
+          if (-not $setup) { throw "NSIS setup exe not found under src-tauri/target/release/bundle/nsis" }
+
+          $sig = Get-Item "$($setup.FullName).sig" -ErrorAction SilentlyContinue
+          if (-not $sig) {
+            throw "Updater signature not found: $($setup.Name).sig — TAURI_SIGNING_PRIVATE_KEY / TAURI_SIGNING_PRIVATE_KEY_PASSWORD が GitHub Secrets に設定されているか確認してください。bundle.createUpdaterArtifacts = true のビルドでは NSIS インストーラと一緒に .sig が生成されます。"
+          }
+
+          # GitHub may normalize asset names; keep the release asset name and
+          # the latest.json URL filename identical (spaces -> dots).
+          $assetName = ($setup.BaseName -replace '\s+', '.') + $setup.Extension
+          $assetPath = Join-Path "dist-win" $assetName
+          Copy-Item $setup.FullName $assetPath -Force
+          Copy-Item $sig.FullName "$assetPath.sig" -Force
+
+          $version = (Get-Content "src-tauri/tauri.conf.json" -Raw | ConvertFrom-Json).version
+          $tag = "${{ github.ref_name }}"
+          $latest = [ordered]@{
+            version = $version
+            notes = "GalaxySlide $version"
+            pub_date = (Get-Date).ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ssZ")
+            platforms = [ordered]@{
+              "windows-x86_64" = [ordered]@{
+                signature = (Get-Content $sig.FullName -Raw).Trim()
+                url = "https://github.com/hokke414/GalaxySlide/releases/download/$tag/$assetName"
+              }
+            }
+          }
+          $latest | ConvertTo-Json -Depth 5 | Set-Content "dist-win/latest.json" -Encoding utf8
+          Write-Host "Updater manifest:"
+          Get-Content "dist-win/latest.json"
 
       - name: Upload artifacts
         uses: actions/upload-artifact@v4
@@ -57,6 +93,8 @@ jobs:
           path: |
             GalaxySlide-portable.zip
             dist-win/*.exe
+            dist-win/*.sig
+            dist-win/latest.json
           if-no-files-found: error
 
       - name: Publish GitHub release
@@ -68,3 +106,5 @@ jobs:
           files: |
             GalaxySlide-portable.zip
             dist-win/*.exe
+            dist-win/*.sig
+            dist-win/latest.json

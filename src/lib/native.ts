@@ -136,10 +136,26 @@ export async function showInFolder(path: string): Promise<void> {
   await invoke('native_show_in_folder', { path })
 }
 
+/** Open an http(s) URL in the user's default browser. */
+export async function openExternalUrl(url: string): Promise<void> {
+  if (!/^https?:\/\//i.test(url)) return
+  if (isTauri()) {
+    await invoke('native_open_external', { url })
+    return
+  }
+  window.open(url, '_blank', 'noopener,noreferrer')
+}
+
 export async function nativeFileModified(path: string): Promise<number | null> {
   try {
     return await invoke<number>('native_file_modified', { path })
   } catch {
     return null
   }
+}
+
+/** Whether plugins.updater.pubkey is filled in (desktop builds only). */
+export async function isUpdaterConfigured(): Promise<boolean> {
+  if (!isTauri()) return false
+  return invoke<boolean>('native_updater_configured').catch(() => false)
 }
