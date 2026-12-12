@@ -78,6 +78,7 @@ interface EditorState {
   shortcutsOpen: boolean
   exportOpen: boolean
   gitDiffOpen: boolean
+  updateOpen: boolean
   importError: string | null
   toast: Toast | null
   clipboard: Element[]
@@ -149,6 +150,7 @@ interface EditorState {
   setShortcutsOpen: (open: boolean) => void
   setExportOpen: (open: boolean) => void
   setGitDiffOpen: (open: boolean) => void
+  setUpdateOpen: (open: boolean) => void
   startPresentation: (index?: number) => void
   stopPresentation: () => void
   setPresentIndex: (index: number) => void
@@ -251,6 +253,7 @@ export const useEditor = create<EditorState>((set, get) => {
     shortcutsOpen: false,
     exportOpen: false,
     gitDiffOpen: false,
+    updateOpen: false,
     importError: null,
     toast: null,
     clipboard: [],
@@ -869,6 +872,8 @@ export const useEditor = create<EditorState>((set, get) => {
     setExportOpen: (open) => set({ exportOpen: open }),
 
     setGitDiffOpen: (open) => set({ gitDiffOpen: open }),
+
+    setUpdateOpen: (open) => set({ updateOpen: open }),
 
     startPresentation: (index) => {
       const state = get()

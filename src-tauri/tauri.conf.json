@@ -30,6 +30,7 @@
   },
   "bundle": {
     "active": true,
+    "createUpdaterArtifacts": true,
     "targets": [
       "nsis"
     ],
@@ -67,6 +68,17 @@
           "English"
         ],
         "displayLanguageSelector": true
+      }
+    }
+  },
+  "plugins": {
+    "updater": {
+      "endpoints": [
+        "https://github.com/hokke414/GalaxySlide/releases/latest/download/latest.json"
+      ],
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDVBNzdGOTAzNzFCMDAzQTEKUldTaEE3QnhBL2wzV3FIbm53a3lIWWJyaUhqWUJPcWgzdmxGdVBuYkI2T3NPZnBGQmFlaFF2dWIK",
+      "windows": {
+        "installMode": "passive"
       }
     }
   }
