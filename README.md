@@ -6,6 +6,8 @@ GalaxySlide は、Figmaのように操作できる視覚エディタと、AIが�
 
 > **Status:** v0.1.2 beta / Windows 10・11 (x64) / offline-first
 
+公開サイト: [https://hokke414.github.io/GalaxySlide/](https://hokke414.github.io/GalaxySlide/)（ランディングページとドキュメント）
+
 ---
 
 ## 特長
@@ -79,7 +81,10 @@ Windows 10 では WebView2 が必要です。インストーラはオフライ�
 </deck>
 ```
 
+- 公開サイト: [ランディングページとドキュメント](https://hokke414.github.io/GalaxySlide/)
 - 形式リファレンス: [`docs/glx-format.md`](docs/glx-format.md)
+- 外部AI向け編集ガイド: [`docs/ai-editing.md`](docs/ai-editing.md)
+- Agent Skill: [`skills/edit-glx/SKILL.md`](skills/edit-glx/SKILL.md)
 - アイコン一覧: [`docs/icons.md`](docs/icons.md)
 - AIエージェント向けルール: [`AGENTS.md`](AGENTS.md)
 
@@ -151,7 +156,9 @@ src/
   components/   キャンバス、インスペクター、スライド一覧、発表、モーダル
 src-tauri/      Rust: ネイティブファイルI/O、監視、Git差分、ダイアログ
 cli/            エージェント向けCLI
-docs/           フォーマット・アイコン仕様
+docs/           フォーマット・アイコン仕様・外部AI向け編集ガイド
+site/           ランディングページとドキュメントの GitHub Pages 用サイト
+skills/         .glx 編集用の Agent Skill（edit-glx）
 examples/       サンプル .glx
 ```
 
