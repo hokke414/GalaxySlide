@@ -45,8 +45,15 @@ export function Toolbar() {
     const close = (e: PointerEvent) => {
       if (menuRef.current && !menuRef.current.contains(e.target as Node)) setShapeMenu(false)
     }
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setShapeMenu(false)
+    }
     window.addEventListener('pointerdown', close)
-    return () => window.removeEventListener('pointerdown', close)
+    window.addEventListener('keydown', onKey)
+    return () => {
+      window.removeEventListener('pointerdown', close)
+      window.removeEventListener('keydown', onKey)
+    }
   }, [shapeMenu])
 
   const toolButton = (

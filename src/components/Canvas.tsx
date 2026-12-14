@@ -871,7 +871,7 @@ function textEditorStyle(element: Element, deck: Deck) {
     transformOrigin: 'center center',
     zIndex: 8,
     boxSizing: 'border-box',
-    border: '1px solid #8b6dff',
+    border: '1px solid var(--accent)',
     borderRadius: element.type === 'text' ? element.radius ?? 0 : element.type === 'code' ? element.radius ?? 0 : 0,
     background:
       element.type === 'text'
@@ -879,7 +879,7 @@ function textEditorStyle(element: Element, deck: Deck) {
         : element.type === 'code'
           ? resolveTheme(element.fill, theme, theme.surface)
           : 'transparent',
-    boxShadow: '0 0 0 3px rgba(124,92,255,.22)',
+    boxShadow: '0 0 0 3px rgba(139,156,255,.16)',
     display: 'flex',
     overflow: 'hidden',
   }

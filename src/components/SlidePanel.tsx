@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import {
   ChevronDown,
   Copy,
@@ -24,6 +24,25 @@ export function SlidePanel() {
 
   const [dragIndex, setDragIndex] = useState<number | null>(null)
   const [templatesOpen, setTemplatesOpen] = useState(false)
+  const templatesMenuRef = useRef<HTMLDivElement | null>(null)
+
+  useEffect(() => {
+    if (!templatesOpen) return
+    const close = (e: PointerEvent) => {
+      if (templatesMenuRef.current && !templatesMenuRef.current.contains(e.target as Node)) {
+        setTemplatesOpen(false)
+      }
+    }
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setTemplatesOpen(false)
+    }
+    window.addEventListener('pointerdown', close)
+    window.addEventListener('keydown', onKey)
+    return () => {
+      window.removeEventListener('pointerdown', close)
+      window.removeEventListener('keydown', onKey)
+    }
+  }, [templatesOpen])
 
   return (
     <>
@@ -123,6 +142,7 @@ export function SlidePanel() {
 
         {templatesOpen && (
           <div
+            ref={templatesMenuRef}
             style={{
               borderTop: '1px solid var(--line-soft)',
               padding: '8px 10px',
@@ -172,6 +192,7 @@ export function SlidePanel() {
             className={`btn ${templatesOpen ? 'primary' : ''}`}
             style={{ flex: 'none', width: 32, padding: 0 }}
             onClick={() => setTemplatesOpen((v) => !v)}
+            onPointerDown={(e) => e.stopPropagation()}
             title="テンプレートから追加"
           >
             <ChevronDown size={14} style={{ transform: templatesOpen ? 'rotate(180deg)' : undefined }} />

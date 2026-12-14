@@ -126,10 +126,9 @@ export function TopBar() {
         className="btn ghost"
         onClick={() => setPaletteOpen(true)}
         title="コマンドパレット"
-        style={{ paddingRight: 8 }}
       >
         <Search size={14} />
-        <span className="topbar-search-label" style={{ color: 'var(--muted-2)' }}>検索・コマンド</span>
+        <span className="topbar-search-label" style={{ color: 'var(--muted)' }}>検索</span>
         <span className="kbd">{isMac ? '⌘K' : 'Ctrl K'}</span>
       </button>
       <button className="icon-btn" onClick={() => setShortcutsOpen(true)} title="ショートカット">
@@ -146,11 +145,11 @@ export function TopBar() {
       <button className="icon-btn" onClick={() => void openDeckFromDisk()} title=".glx を開く">
         <FolderOpen size={16} />
       </button>
-      <button className="btn" onClick={() => void saveCurrentDeck(false)} title="保存">
-        <Save size={14} /> 保存
+      <button className="btn ghost" onClick={() => void saveCurrentDeck(false)} title="保存">
+        <Save size={14} /> <span className="btn-label">保存</span>
       </button>
-      <button className="btn" onClick={() => setExportOpen(true)} title="書き出し">
-        <Download size={14} /> 書き出し
+      <button className="btn ghost" onClick={() => setExportOpen(true)} title="書き出し">
+        <Download size={14} /> <span className="btn-label">書き出し</span>
       </button>
       <button className="btn primary" onClick={() => startPresentation()} title="発表を開始 (F5)">
         <Play size={13} fill="currentColor" /> 発表

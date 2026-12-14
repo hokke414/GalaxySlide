@@ -29,9 +29,10 @@ describe('app shell', () => {
   it('renders the start screen and opens a new deck', async () => {
     render(<App />)
     expect(screen.getAllByText('GalaxySlide').length).toBeGreaterThan(0)
-    expect(screen.getByText(/スライドは、/)).toBeTruthy()
+    expect(screen.getByText('スライドをはじめる')).toBeTruthy()
+    expect(screen.getByText('テンプレート')).toBeTruthy()
 
-    fireEvent.click(screen.getByText('新しいスライドを作る'))
+    fireEvent.click(screen.getByText('新しいスライド'))
     await new Promise((r) => setTimeout(r, 50))
     expect(document.body.textContent).toContain('発表')
     expect(document.body.textContent).toContain('デザイン')

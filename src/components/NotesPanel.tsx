@@ -42,7 +42,7 @@ export function NotesPanel() {
         }}
       >
         発表画面で <span className="kbd">N</span> を押すとノートを表示できます。
-        ノートは .glx の <code style={{ color: '#b9a6ff' }}>notes</code> フィールドにそのまま保存されます。
+        ノートは .glx の <code style={{ color: 'var(--accent-ink)' }}>notes</code> フィールドにそのまま保存されます。
       </div>
     </div>
   )

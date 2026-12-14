@@ -23,6 +23,8 @@ GalaxySlide presentations are saved as **`.glx`**, a UTF-8 text format designed 
 
 The editor stores the same document as a typed in-memory model; `.glx` is the single source of truth on disk.
 
+Agents that edit this format should follow [skills/edit-glx/SKILL.md](../skills/edit-glx/SKILL.md) and [docs/ai-editing.md](ai-editing.md). This document is the attribute and parser specification.
+
 ---
 
 ## Design rules
@@ -355,7 +357,7 @@ HTML-like rows and cells. Use `<th>` for header cells if you like; the `header` 
 | `header-background` | `$surface` | Header fill |
 | `border-color` | `$border` | |
 | `border-width` | `1` | |
-| `cell-padding` | `12` | |
+| `cell-padding` | `16` | |
 | `border-radius` | `12` | |
 
 Merged cells and rich per-cell formatting are not supported. PPTX import converts merged cells to their text only.
@@ -366,12 +368,25 @@ Merged cells and rich per-cell formatting are not supported. PPTX import convert
 
 - Tags are lowercase; attribute names are case-sensitive (use the names in this document).
 - Comments `<!-- … -->` are ignored and are **not preserved** by `fmt`.
-- CDATA is preserved exactly. Entities (`&amp;`, `&#x2192;`, …) are decoded.
+- CDATA is preserved exactly, and entities inside it are not decoded. Outside CDATA, entities (`&amp;`, `&#x2192;`, …) are decoded.
 - Leading/trailing blank lines in text content are trimmed; internal line breaks are preserved.
 - Duplicate `id` values are renamed with a warning. Missing ids are generated on load (and omitted again on save).
 - Malformed XML is reported with a line number and the file is not opened in the editor.
 - Unknown element tags are skipped with a warning; unknown attributes are ignored. `<script>`, `<style>` and arbitrary HTML are not interpreted — use attributes and `<theme>` instead.
 - Saving from the visual editor writes a canonical form. Comments and unknown attributes are not preserved. Keep durable notes in `name`, `<notes>` or the Git commit message.
+- Unknown tags inside a slide are skipped after a warning, so the content never appears. Tags directly under `<deck>` other than `<meta>`, `<theme>`, and `<slide>` are dropped with no warning.
+- Unknown attributes are ignored and do not fail validation. Writing `x` or `fontSize` may parse through a compatibility alias, but the names to write are `left` and `font-size`.
+- Child tags inside `<text>`, `<td>`, or `<th>` are not inline formatting. A `<text>` whose only content is child tags warns `テキスト要素に内容がありません` and becomes an empty string.
+- Indentation on continuation lines is part of the text, including inside CDATA. Do not indent those lines to match the surrounding markup. Entities are not decoded inside CDATA: write a raw `&`, not `&amp;`.
+- A literal `]]>` inside CDATA must be split as `]]]]><![CDATA[>`.
+- Ids with the prefixes `el_` or `sl_` are treated as generated and omitted on the next save. These `name` values are also omitted: `テキスト`, `図形`, `画像`, `コード`, `アイコン`, `表`, `rect`, `ellipse`, `triangle`, `line`, `arrow`.
+- `npm run glx -- info <file> --json` prints the in-memory model (`x`, `y`, `w`, `h`, `type: "shape"`). That JSON is not the file format. The parser still accepts a legacy JSON deck; agents must not write it back.
+- An `opacity` greater than 1 is divided by 100, so `80` and `80%` both become `0.8`. Write a value from `0` to `1`.
+- A boolean is true only for `true`, `1`, `yes`, or `on`. Table headers default to on; turn them off with `header="false"`. `<th>` does not control header styling and is written back as `<td>`.
+- Element tokens are `$accent2`, `$headingFont`, and `$monoFont`. The matching theme attributes are `accent-2`, `heading-font`, and `mono-font`. `$accent-2` does not resolve.
+- A color containing `url(`, `@import`, `expression(`, or `behavior:` resolves to `transparent`.
+- Paint order is source order. Later elements are in front. There is no `z-index`.
+- When an `<image>` has both `src` and `<data>`, the `<data>` child wins.
 
 Use the CLI validator after manual edits:
 
@@ -438,10 +453,11 @@ npm run glx -- icons chart
 
 **Make a quote** — one large text block with `font-size="54"`, `line-height="1.28"`, plus a small attribution text.
 
-After editing, always run `validate`, then `fmt --check`, then `html` if you want a visual artifact:
+After editing, run `validate` and fix every error. A warning that an unknown tag was skipped means that content was discarded; fix it too. `fmt` rewrites the whole file and drops comments, so run it only when a canonical rewrite was requested. `fmt --check` only reports whether the file already matches that canonical form.
 
 ```bash
-npm run glx -- validate talk.glx && npm run glx -- fmt talk.glx && npm run glx -- html talk.glx -o /tmp/talk.html
+npm run glx -- validate talk.glx
+npm run glx -- html talk.glx -o /tmp/talk.html
 ```
 
 ---

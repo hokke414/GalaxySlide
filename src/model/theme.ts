@@ -1,13 +1,13 @@
 import type { DeckTheme, ShadowKind, ThemeKey } from './types'
 
 export const DEFAULT_THEME: DeckTheme = {
-  background: '#0A0C16',
-  surface: '#141A2E',
-  text: '#F4F6FF',
-  muted: '#98A2C0',
-  accent: '#7C5CFF',
-  accent2: '#22D3EE',
-  border: '#2A3150',
+  background: '#0A0B10',
+  surface: '#151821',
+  text: '#F1F2F7',
+  muted: '#9AA1AF',
+  accent: '#8B9CFF',
+  accent2: '#E8C98B',
+  border: '#2A2D38',
   font: "'Inter', 'Hiragino Sans', 'Noto Sans JP', system-ui, -apple-system, sans-serif",
   headingFont:
     "'Inter', 'Hiragino Sans', 'Noto Sans JP', system-ui, -apple-system, sans-serif",
@@ -183,7 +183,7 @@ export function shadowCss(kind: ShadowKind | undefined, theme: DeckTheme): strin
 
 /** Ready-made slide backgrounds that work with any theme. */
 export const BACKGROUND_PRESETS: { label: string; value: string; swatch: string }[] = [
-  { label: 'Theme', value: '', swatch: 'linear-gradient(135deg,#0A0C16,#141A2E)' },
+  { label: 'Theme', value: '', swatch: 'linear-gradient(135deg,#0A0B10,#151821)' },
   {
     label: 'Aurora',
     value:
@@ -210,13 +210,13 @@ export const BACKGROUND_PRESETS: { label: string; value: string; swatch: string 
   {
     label: 'Grid',
     value:
-      'linear-gradient(rgba(124,92,255,.16) 1px, transparent 1px), linear-gradient(90deg, rgba(124,92,255,.16) 1px, transparent 1px), #0A0C16',
-    swatch: 'repeating-linear-gradient(0deg,#222,#222 2px,#0A0C16 2px,#0A0C16 8px)',
+      'linear-gradient(rgba(139,156,255,.14) 1px, transparent 1px), linear-gradient(90deg, rgba(139,156,255,.14) 1px, transparent 1px), #0A0B10',
+    swatch: 'repeating-linear-gradient(0deg,#222,#222 2px,#0A0B10 2px,#0A0B10 8px)',
   },
   {
     label: 'Mesh',
     value:
-      'radial-gradient(at 20% 20%, #7C5CFF66 0px, transparent 50%), radial-gradient(at 80% 10%, #22D3EE55 0px, transparent 50%), radial-gradient(at 70% 90%, #F472B655 0px, transparent 50%), #0B0D16',
-    swatch: 'linear-gradient(135deg,#7C5CFF,#22D3EE,#F472B6)',
+      'radial-gradient(at 20% 20%, #8B9CFF66 0px, transparent 50%), radial-gradient(at 80% 10%, #E8C98B55 0px, transparent 50%), radial-gradient(at 70% 90%, #B9C3FF44 0px, transparent 50%), #0A0B10',
+    swatch: 'linear-gradient(135deg,#8B9CFF,#E8C98B,#B9C3FF)',
   },
 ]

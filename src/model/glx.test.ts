@@ -165,6 +165,33 @@ describe('.glx markup', () => {
     expect(image.type === 'image' ? image.shadow : 'md').toBe('none')
   })
 
+  it('round-trips a table with the header turned off', () => {
+    const table = makeTable({
+      rows: [
+        ['A', 'B'],
+        ['1', '2'],
+      ],
+      header: false,
+      cellPadding: 12,
+      x: 88,
+      y: 200,
+      w: 800,
+      h: 200,
+    })
+    const deck = createDeck({ title: 'Header', slides: [makeSlide({ elements: [table] })] })
+    const text = serializeGlx(deck)
+    expect(text).toContain('header="false"')
+    expect(text).toContain('cell-padding="12"')
+    const parsed = parseGlx(text)
+    expect(parsed.ok).toBe(true)
+    const el = parsed.deck.slides[0].elements[0]
+    expect(el.type).toBe('table')
+    if (el.type !== 'table') throw new Error('expected table')
+    expect(el.header).toBe(false)
+    expect(el.cellPadding).toBe(12)
+    expect(serializeGlx(parsed.deck)).toBe(text)
+  })
+
   it('preserves explicitly provided ids', () => {
     const deck = createDeckFromTemplate('cover', 'Ids')
     deck.slides[0].id = 'cover-slide'
