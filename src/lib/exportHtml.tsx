@@ -109,7 +109,7 @@ body {
   left: 0;
   bottom: 0;
   height: 3px;
-  background: linear-gradient(90deg, #7c5cff, #22d3ee);
+  background: linear-gradient(90deg, #8b9cff, #e8c98b);
   width: 0;
   transition: width .25s ease;
   z-index: 25;

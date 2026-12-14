@@ -18,6 +18,7 @@ import { THEME_PRESETS } from '../src/model/theme'
 import { buildStandaloneHtml } from '../src/lib/exportHtml'
 import type { Deck } from '../src/model/types'
 import { ICON_NAMES } from '../src/render/icons'
+import pkg from '../package.json'
 
 interface ParsedArgs {
   positional: string[]
@@ -83,6 +84,7 @@ const help = `GalaxySlide CLI
 
 .glx は HTML風のプレーンテキストです。AIエージェントはファイルを直接編集できます。
 ドキュメント: docs/glx-format.md
+AI向け手順: skills/edit-glx/SKILL.md  /  docs/ai-editing.md
 
 テンプレート: ${TEMPLATES.map((t) => t.id).join(', ')}
 テーマ: ${THEME_PRESETS.map((t) => t.id).join(', ')}
@@ -319,7 +321,7 @@ async function main() {
     case 'version':
     case '--version':
     case '-v':
-      console.log('0.1.2')
+      console.log(pkg.version)
       return
 
     default:

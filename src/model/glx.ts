@@ -946,7 +946,9 @@ function elementMarkup(element: Element, indent: string): string {
 
   const attrs = attrList(
     ...baseAttrs(element),
-    element.header !== false ? null : attr('header', false),
+    // `header` defaults to true. False must be written as the string "false":
+    // attr() drops boolean false, which would turn the header back on at save.
+    element.header === false ? { name: 'header', value: 'false' } : null,
     attr('font-size', round(element.fontSize ?? 20)),
     element.align && element.align !== 'left' ? attr('align', element.align) : null,
     element.fill ? attr('background', element.fill) : null,
@@ -955,7 +957,7 @@ function elementMarkup(element: Element, indent: string): string {
     element.headerColor ? attr('header-color', element.headerColor) : null,
     element.borderColor ? attr('border-color', element.borderColor) : null,
     element.borderWidth !== 1 ? attr('border-width', round(element.borderWidth ?? 1)) : null,
-    element.cellPadding !== 12 ? attr('cell-padding', round(element.cellPadding ?? 12)) : null,
+    element.cellPadding !== 16 ? attr('cell-padding', round(element.cellPadding ?? 16)) : null,
     element.radius ? attr('border-radius', round(element.radius)) : null,
   )
   const rows = element.rows.map((row) => {

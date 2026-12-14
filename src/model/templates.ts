@@ -20,33 +20,33 @@ export const SAMPLE_ART = (() => {
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="900" height="700" viewBox="0 0 900 700">
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#0B0D16"/>
-      <stop offset="1" stop-color="#1A1035"/>
+      <stop offset="0" stop-color="#0A0B12"/>
+      <stop offset="1" stop-color="#1B2031"/>
     </linearGradient>
     <linearGradient id="a" x1="0" y1="1" x2="1" y2="0">
-      <stop offset="0" stop-color="#7C5CFF"/>
-      <stop offset="1" stop-color="#22D3EE"/>
+      <stop offset="0" stop-color="#8B9CFF"/>
+      <stop offset="1" stop-color="#E8C98B"/>
     </linearGradient>
     <linearGradient id="b" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#F472B6"/>
-      <stop offset="1" stop-color="#7C5CFF" stop-opacity="0"/>
+      <stop offset="0" stop-color="#F2E3C4"/>
+      <stop offset="1" stop-color="#8B9CFF" stop-opacity="0"/>
     </linearGradient>
     <filter id="blur"><feGaussianBlur stdDeviation="42"/></filter>
   </defs>
   <rect width="900" height="700" fill="url(#bg)"/>
   <g filter="url(#blur)">
-    <circle cx="200" cy="220" r="220" fill="url(#a)" opacity=".75"/>
-    <circle cx="720" cy="500" r="230" fill="url(#b)" opacity=".8"/>
-    <circle cx="640" cy="120" r="120" fill="#22D3EE" opacity=".45"/>
+    <circle cx="200" cy="220" r="220" fill="url(#a)" opacity=".7"/>
+    <circle cx="720" cy="500" r="230" fill="url(#b)" opacity=".7"/>
+    <circle cx="640" cy="120" r="120" fill="#E8C98B" opacity=".38"/>
   </g>
-  <g fill="none" stroke="rgba(255,255,255,.28)">
+  <g fill="none" stroke="rgba(200,210,240,.3)">
     <ellipse cx="450" cy="360" rx="310" ry="126" transform="rotate(-18 450 360)"/>
     <ellipse cx="450" cy="360" rx="240" ry="96" transform="rotate(16 450 360)"/>
   </g>
-  <circle cx="450" cy="360" r="58" fill="#0B0D16" opacity=".7"/>
+  <circle cx="450" cy="360" r="58" fill="#0A0B12" opacity=".7"/>
   <circle cx="450" cy="360" r="26" fill="url(#a)"/>
-  <circle cx="742" cy="252" r="9" fill="#fff"/>
-  <circle cx="186" cy="470" r="7" fill="#22D3EE"/>
+  <circle cx="742" cy="252" r="9" fill="#FFFCF2"/>
+  <circle cx="186" cy="470" r="7" fill="#E8C98B"/>
   <g fill="rgba(255,255,255,.5)" font-family="monospace" font-size="13">
     <text x="44" y="660">.glx / 1280 × 720 / plain text</text>
   </g>
@@ -203,7 +203,7 @@ function cover(ctx: TemplateContext = {}): Slide[] {
           y: 0,
           w: 1280,
           h: 6,
-          fill: 'linear-gradient(90deg, #7C5CFF, #22D3EE 55%, #F472B6)',
+          fill: 'linear-gradient(90deg, $accent, $accent2 55%, #F2E7D0)',
           strokeWidth: 0,
           name: 'トップバー',
         }),

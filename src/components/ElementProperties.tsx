@@ -141,7 +141,7 @@ export function ElementProperties({ elements }: { elements: Element[] }) {
               display: 'grid',
               placeItems: 'center',
               background: 'var(--accent-soft)',
-              color: '#c0afff',
+              color: 'var(--accent-ink)',
             }}
           >
             <Square size={15} />
@@ -250,7 +250,7 @@ export function ElementProperties({ elements }: { elements: Element[] }) {
             display: 'grid',
             placeItems: 'center',
             background: 'var(--accent-soft)',
-            color: '#c0afff',
+            color: 'var(--accent-ink)',
             flex: 'none',
           }}
         >

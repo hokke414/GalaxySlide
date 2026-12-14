@@ -1,17 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   ArrowRight,
-  Braces,
   Clock,
-  FileDown,
   FolderOpen,
-  LayoutGrid,
+  Plus,
   Presentation,
   Play,
-  Plus,
-  Sparkles,
   Upload,
-  Wand2,
 } from 'lucide-react'
 import { Logo } from './Logo'
 import { SlideThumb } from './SlideThumb'
@@ -20,6 +15,7 @@ import { TEMPLATES, createDeckFromTemplate, createDemoDeck } from '../model/temp
 import { normalizeDeck } from '../model/schema'
 import { loadSession, type StoredSession } from '../lib/persistence'
 import { openDeckFromDisk } from '../lib/fileActions'
+import { APP_VERSION } from '../lib/appVersion'
 
 function timeAgo(iso: string): string {
   const diff = Date.now() - new Date(iso).getTime()
@@ -73,6 +69,8 @@ export function StartScreen() {
     if (!session) return
     openDeck(session.deck, { fileName: session.fileName ?? undefined, markClean: true })
   }
+  const importPptx = () =>
+    void import('../lib/pptxActions').then((m) => m.openPptxFromDisk())
 
   const handleDrop = async (e: React.DragEvent) => {
     e.preventDefault()
@@ -107,7 +105,7 @@ export function StartScreen() {
 
   return (
     <div
-      className="start"
+      className="home"
       onDragEnter={(e) => {
         e.preventDefault()
         dragDepth.current += 1
@@ -121,43 +119,22 @@ export function StartScreen() {
       onDrop={handleDrop}
     >
       {dropActive && (
-        <div
-          style={{
-            position: 'fixed',
-            inset: 14,
-            border: '2px dashed var(--accent)',
-            borderRadius: 20,
-            background: 'rgba(124,92,255,.1)',
-            zIndex: 80,
-            display: 'grid',
-            placeItems: 'center',
-            pointerEvents: 'none',
-          }}
-        >
-          <div style={{ textAlign: 'center', color: '#c9bcff' }}>
-            <Upload size={34} style={{ marginBottom: 10 }} />
-            <div style={{ fontSize: 16, fontWeight: 650 }}>.glx / .pptx をドロップして開く</div>
+        <div className="home-drop">
+          <div className="home-drop-inner">
+            <Upload size={30} />
+            <strong>.glx / .pptx をドロップして開く</strong>
           </div>
         </div>
       )}
-      <div className="start-inner">
-        <nav className="start-nav">
-          <Logo size={30} />
-          <span className="brand-name">GalaxySlide</span>
-          <span
-            style={{
-              fontSize: 9.5,
-              letterSpacing: '.1em',
-              color: 'var(--muted-2)',
-              border: '1px solid var(--line)',
-              borderRadius: 999,
-              padding: '2px 7px',
-              textTransform: 'uppercase',
-            }}
-          >
-            beta
-          </span>
-          <div className="right">
+
+      <div className="home-frame">
+        <header className="home-nav">
+          <div className="home-brand">
+            <Logo size={24} />
+            <span>GalaxySlide</span>
+          </div>
+          <div className="home-nav-actions">
+            <span className="home-version">v{APP_VERSION}</span>
             <button className="btn ghost" onClick={() => void openDeckFromDisk()}>
               <FolderOpen size={14} /> 開く
             </button>
@@ -165,171 +142,120 @@ export function StartScreen() {
               <Plus size={14} /> 新規スライド
             </button>
           </div>
-        </nav>
+        </header>
 
-        <header className="start-hero">
-          <div>
-            <span className="start-eyebrow">
-              <Sparkles size={11} /> Human × AI presentation
-            </span>
-            <h1>
-              スライドは、
-              <br />
-              <span className="grad">コードのように</span>
-              <br />
-              編集できる。
-            </h1>
-            <p className="lead">
-              GalaxySlide は、Figmaのように直感的なキャンバスと、
-              AIエージェントが直接読めるHTML風テキストのスライドを、ひとつにした制作ツールです。
-              拡張子は <b style={{ color: 'var(--text-dim)' }}>.glx</b>。人もAIも、同じファイルを開いて編集できます。
-            </p>
-            <div className="start-actions">
-              <button className="btn primary lg" onClick={openDefault}>
-                <Plus size={16} /> 新しいスライドを作る
-              </button>
-              <button className="btn lg" onClick={openDemo}>
-                <Play size={14} /> デモを開く
-              </button>
-              <button className="btn ghost lg" onClick={() => void openDeckFromDisk()}>
-                <FolderOpen size={15} /> .glx を開く
-              </button>
-              <button className="btn ghost lg" onClick={() => void import('../lib/pptxActions').then((m) => m.openPptxFromDisk())}>
-                <Presentation size={15} /> PPTXを読み込む
-              </button>
+        <main className="home-main">
+          <div className="home-head">
+            <div>
+              <p className="home-kicker">ワークスペース</p>
+              <h1>スライドをはじめる</h1>
+              <p>新規作成するか、ファイルを開いて続きから再開します。</p>
             </div>
-            <div className="start-meta">
-              <span>
-                <b>1 file</b> · プレーンテキスト
-              </span>
-              <span>
-                <b>∞</b> · 人とAIの共同編集
-              </span>
-              <span>
-                <b>100%</b> · オフライン
-              </span>
-            </div>
+          </div>
 
-            {session && (
-              <div className="resume-card">
+          {session && (
+            <button className="resume-card" onClick={resume} title="前回の続きから再開">
+              <div className="thumb">
                 <SlideThumb
                   deck={session.deck}
                   slide={session.deck.slides[0]}
-                  className="thumb"
                   style={{ aspectRatio: '16 / 9' }}
                 />
-                <div className="info">
-                  <div className="t">{session.deck.meta.title || '前回のスライド'}</div>
-                  <div className="d">
-                    <Clock size={10} style={{ verticalAlign: -1, marginRight: 4 }} />
-                    {timeAgo(session.savedAt)} · {session.deck.slides.length} スライド
-                  </div>
+              </div>
+              <div className="info">
+                <div className="t">{session.deck.meta.title || '前回のスライド'}</div>
+                <div className="d">
+                  <Clock size={10} style={{ verticalAlign: -1, marginRight: 4 }} />
+                  {timeAgo(session.savedAt)} · {session.deck.slides.length} スライド
+                  {session.fileName ? ` · ${session.fileName}` : ''}
                 </div>
-                <button className="btn" onClick={resume}>
-                  続きから <ArrowRight size={13} />
-                </button>
               </div>
-            )}
-          </div>
-
-          <div className="start-art" aria-hidden>
-            <div className="float-card c1">
-              <SlideThumb deck={demoDeck} slide={demoDeck.slides[0]} style={{ aspectRatio: '16 / 9' }} />
-            </div>
-            <div className="float-card c2">
-              <SlideThumb deck={demoDeck} slide={demoDeck.slides[4]} style={{ aspectRatio: '16 / 9' }} />
-            </div>
-            <div className="float-card c3">
-              <SlideThumb deck={demoDeck} slide={demoDeck.slides[2]} style={{ aspectRatio: '16 / 9' }} />
-            </div>
-          </div>
-        </header>
-
-        <div className="start-section-head">
-          <div>
-            <h2>テンプレートから始める</h2>
-            <p>クリックすると、そのスライドで新規ドキュメントを作成します。</p>
-          </div>
-          <span style={{ fontSize: 10.5, color: 'var(--muted-2)' }}>全 {TEMPLATES.length} 種類</span>
-        </div>
-
-        <div className="template-grid">
-          {previews.map(({ template, deck }) => (
-            <button
-              key={template.id}
-              className="template-card"
-              onClick={() => startNewDeck(template.id, '新しいプレゼン')}
-              title={`${template.label} — ${template.hint}`}
-            >
-              <div className="template-preview">
-                <SlideThumb
-                  deck={deck}
-                  slide={deck.slides[0]}
-                  style={{ aspectRatio: '16 / 9' }}
-                />
-              </div>
-              <div className="template-card-meta">
-                <span className="name">{template.label}</span>
-                <span className="hint">{template.hint}</span>
-              </div>
+              <span className="resume-cta">
+                続きから <ArrowRight size={13} />
+              </span>
             </button>
-          ))}
-        </div>
+          )}
 
-        <div className="start-secondary">
-          <div className="start-panel">
-            <h3>
-              <Braces size={14} style={{ color: '#b9a6ff' }} /> AIにそのまま渡せる
-            </h3>
-            <p>
-              .glx はHTML風のプレーンテキスト。形式ドキュメントとCLIを同梱しているので、
-              エージェントはファイルを読み、要素を追加し、検証して保存できます。
-            </p>
-            <pre className="start-code">
-              <span className="k">$</span> npm run glx -- validate talk.glx{'\n'}
-              <span className="k">$</span> npm run glx -- html talk.glx -o talk.html
-            </pre>
+          <div className="quick-grid">
+            <button className="quick-card accent" onClick={openDefault}>
+              <span className="quick-icon">
+                <Plus size={16} />
+              </span>
+              <span className="quick-body">
+                <span className="quick-title">新しいスライド</span>
+                <span className="quick-desc">白紙のキャンバスから作成</span>
+              </span>
+            </button>
+            <button className="quick-card" onClick={() => void openDeckFromDisk()}>
+              <span className="quick-icon">
+                <FolderOpen size={16} />
+              </span>
+              <span className="quick-body">
+                <span className="quick-title">.glx を開く</span>
+                <span className="quick-desc">保存済みのドキュメント</span>
+              </span>
+            </button>
+            <button className="quick-card" onClick={importPptx}>
+              <span className="quick-icon">
+                <Presentation size={16} />
+              </span>
+              <span className="quick-body">
+                <span className="quick-title">PowerPoint を取り込む</span>
+                <span className="quick-desc">.pptx を .glx に変換</span>
+              </span>
+            </button>
+            <button className="quick-card" onClick={openDemo}>
+              <span className="quick-icon">
+                <Play size={16} />
+              </span>
+              <span className="quick-body">
+                <span className="quick-title">サンプルを開く</span>
+                <span className="quick-desc">レイアウトと操作を確認</span>
+              </span>
+            </button>
           </div>
-          <div className="start-panel">
-            <h3>
-              <Wand2 size={14} style={{ color: '#67e8f9' }} /> 視覚編集とコード編集
-            </h3>
-            <p>
-              ドラッグ、リサイズ、インライン編集、レイヤー、テーマ。
-              すべての操作が同じ .glx に反映されます。Gitで差分をレビューするのも簡単です。
-            </p>
-            <pre className="start-code">
-              {`<text left="88" top="560" width="900" height="80"
-      font-size="40" color="$text">
-  AIもここを編集する
-</text>`}
-            </pre>
-          </div>
-          <div className="start-panel">
-            <h3>
-              <LayoutGrid size={14} style={{ color: '#f9a8d4' }} /> どこでも発表できる
-            </h3>
-            <p>
-              フルスクリーン発表、PDF、PNG、単一HTML、PowerPointへの書き出しに対応。
-              書き出したHTMLはオフラインでも動く、依存ゼロのプレゼンです。
-            </p>
-            <div className="row" style={{ marginTop: 12 }}>
-              <button className="btn sm" onClick={openDemo}>
-                <FileDown size={12} /> デモで確認
-              </button>
-              <span style={{ fontSize: 10, color: 'var(--muted-2)' }}>PDF / PNG / HTML / PPTX</span>
+
+          <section>
+            <div className="home-section-head">
+              <h2>テンプレート</h2>
+              <span>{TEMPLATES.length} 種類</span>
             </div>
-          </div>
-        </div>
+            <div className="template-grid">
+              {previews.map(({ template, deck }) => (
+                <button
+                  key={template.id}
+                  className="template-card"
+                  onClick={() => startNewDeck(template.id, '新しいプレゼン')}
+                  title={`${template.label} — ${template.hint}`}
+                >
+                  <div className="template-preview">
+                    <SlideThumb
+                      deck={deck}
+                      slide={deck.slides[0]}
+                      style={{ aspectRatio: '16 / 9' }}
+                    />
+                  </div>
+                  <div className="template-card-meta">
+                    <span className="name">{template.label}</span>
+                    <span className="hint">{template.hint}</span>
+                  </div>
+                </button>
+              ))}
+            </div>
+          </section>
 
-        <footer className="start-footer">
-          <Logo size={16} />
-          <span>GalaxySlide — .glx is an open, human-readable presentation format.</span>
-          <div className="right">
-            <span>Ctrl/⌘ + K でコマンド</span>
-            <span>v0.1.2</span>
-          </div>
-        </footer>
+          <footer className="home-foot">
+            <span>.glx / PPTX をウィンドウにドロップして開けます</span>
+            <div className="right">
+              <span>
+                <span className="kbd">⌘K</span> コマンド
+              </span>
+              <span>
+                <span className="kbd">⌘O</span> 開く
+              </span>
+            </div>
+          </footer>
+        </main>
       </div>
     </div>
   )

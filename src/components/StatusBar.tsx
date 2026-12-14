@@ -53,7 +53,7 @@ export function StatusBar() {
       </span>
       <span style={{ color: 'var(--muted-2)' }}>{elementCount} 要素</span>
       {selection.length > 1 && (
-        <span style={{ color: '#b9a6ff' }}>{selection.length} 個選択</span>
+        <span style={{ color: 'var(--accent-ink)' }}>{selection.length} 個選択</span>
       )}
 
       <div className="right">

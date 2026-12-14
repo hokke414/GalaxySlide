@@ -4,7 +4,7 @@
 
 GalaxySlide は、Figmaのように操作できる視覚エディタと、AIが直接読める `.glx` テキストをひとつにした Windows デスクトップアプリです。完全オフラインで動作し、ファイルはただのテキストなので Git でもレビューできます。
 
-> **Status:** v0.1.2 beta / Windows 10・11 (x64) / offline-first
+> **Status:** v0.1.3 beta / Windows 10・11 (x64) / offline-first
 
 公開サイト: [https://hokke414.github.io/GalaxySlide/](https://hokke414.github.io/GalaxySlide/)（ランディングページとドキュメント）
 
@@ -86,7 +86,7 @@ Windows 10 では WebView2 が必要です。インストーラはオフライ�
 - 外部AI向け編集ガイド: [`docs/ai-editing.md`](docs/ai-editing.md)
 - Agent Skill: [`skills/edit-glx/SKILL.md`](skills/edit-glx/SKILL.md)
 - アイコン一覧: [`docs/icons.md`](docs/icons.md)
-- AIエージェント向けルール: [`AGENTS.md`](AGENTS.md)
+- このリポジトリで作業するエージェント向け: [`AGENTS.md`](AGENTS.md)
 
 ---
 

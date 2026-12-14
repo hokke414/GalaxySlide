@@ -1,5 +1,7 @@
 # GalaxySlide icons
 
+The same names are listed for agents in [`skills/edit-glx/references/icons.md`](../skills/edit-glx/references/icons.md). Keep the two lists identical.
+
 The `<icon>` element references a stable icon name. Icons are rendered as Lucide SVGs and are embedded automatically when exporting PPTX.
 
 ```html

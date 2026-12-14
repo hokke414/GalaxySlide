@@ -210,16 +210,16 @@ export function ExportDialog() {
           padding: 12,
           borderRadius: 10,
           border: '1px solid var(--line-soft)',
-          background: 'rgba(124,92,255,.05)',
+          background: 'var(--accent-soft)',
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 6 }}>
-          <Braces size={14} style={{ color: '#b9a6ff' }} />
+          <Braces size={14} style={{ color: 'var(--accent-ink)' }} />
           <span style={{ fontSize: 11.5, fontWeight: 600 }}>AIエージェントに渡す</span>
         </div>
         <div style={{ fontSize: 10.5, color: 'var(--muted-2)', lineHeight: 1.7 }}>
           .glx をそのまま渡すか、テキストをコピーしてチャットに貼り付けます。
-          <code style={{ marginLeft: 5, color: '#b9a6ff' }}>AGENTS.md</code> に編集ルールがあります。
+          <code style={{ marginLeft: 5, color: 'var(--accent-ink)' }}>AGENTS.md</code> に編集ルールがあります。
         </div>
         <div className="row" style={{ marginTop: 8 }}>
           <button
