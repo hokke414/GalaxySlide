@@ -6,6 +6,7 @@ import { ErrorBoundary } from './components/ErrorBoundary'
 import { StartScreen } from './components/StartScreen'
 import { CommandPalette } from './components/CommandPalette'
 import { ExportDialog } from './components/ExportDialog'
+import { DeckSettingsDialog } from './components/DeckSettingsDialog'
 import { ShortcutsDialog } from './components/ShortcutsDialog'
 import { Presenter } from './components/Presenter'
 import { Toast } from './components/Toast'
@@ -159,6 +160,7 @@ export function App() {
         state.paletteOpen ||
         state.shortcutsOpen ||
         state.exportOpen ||
+        state.deckSettingsOpen ||
         state.gitDiffOpen ||
         state.updateOpen ||
         state.externalChange ||
@@ -311,6 +313,7 @@ export function App() {
       <Presenter />
       <CommandPalette />
       <ExportDialog />
+      <DeckSettingsDialog />
       <ShortcutsDialog />
       <ExternalChangeDialog />
       <GitDiffDialog />

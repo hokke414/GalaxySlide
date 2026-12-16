@@ -19,6 +19,7 @@ import {
   RefreshCw,
   Save,
   Search,
+  SlidersHorizontal,
   Sparkles,
   Undo2,
   WandSparkles,
@@ -127,6 +128,14 @@ export function CommandPalette() {
         keywords: 'pptx powerpoint import',
         icon: <Presentation size={14} />,
         run: () => void import('../lib/pptxActions').then((m) => m.openPptxFromDisk()),
+      },
+      {
+        id: 'deck-settings',
+        label: '全体のスライド設定を開く',
+        hint: 'テーマ / フォント',
+        keywords: 'deck settings theme font title 設定 テーマ',
+        icon: <SlidersHorizontal size={14} />,
+        run: () => state.setDeckSettingsOpen(true),
       },
       {
         id: 'export',
