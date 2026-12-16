@@ -2,6 +2,7 @@ import type { Deck } from '../model/types'
 import { serializeGlx } from '../model/glx'
 import { useEditor } from '../store/editor'
 import { slugify } from '../store/editor'
+import { isTauri, nativeSaveBinaryFile, nativeSaveTextFile } from './native'
 
 const DB_NAME = 'galaxyslide'
 const STORE = 'session'
@@ -114,7 +115,12 @@ export function initAutosave(): () => void {
       }
       return
     }
-    if (state.deck === previous.deck && state.fileName === previous.fileName) return
+    if (
+      state.deck === previous.deck &&
+      state.fileName === previous.fileName &&
+      state.filePath === previous.filePath
+    )
+      return
     if (autosaveTimer) clearTimeout(autosaveTimer)
     autosaveTimer = setTimeout(() => {
       void saveSession({
@@ -232,6 +238,53 @@ export async function saveDeckToFile(
 
   downloadText(serializeGlx(deck), name, 'text/plain')
   return { handle: null, fileName: name, savedAt: new Date().toISOString(), downloaded: true }
+}
+
+function extensionOf(fileName: string): string {
+  const match = /\.([a-z0-9]+)$/i.exec(fileName)
+  return match ? match[1].toLowerCase() : 'bin'
+}
+
+function blobToBase64(blob: Blob): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader()
+    reader.onload = () => {
+      const dataUrl = String(reader.result)
+      resolve(dataUrl.slice(dataUrl.indexOf(',') + 1))
+    }
+    reader.onerror = () => reject(reader.error ?? new Error('ファイルの変換に失敗しました'))
+    reader.readAsDataURL(blob)
+  })
+}
+
+/** Save text via a native save dialog in Tauri, or download in the browser. */
+export async function saveTextFile(
+  text: string,
+  fileName: string,
+  mime = 'text/plain',
+): Promise<boolean> {
+  if (isTauri()) {
+    const path = await nativeSaveTextFile(text, fileName, extensionOf(fileName))
+    if (!path) return false
+    const state = useEditor.getState()
+    if (state.session === 'editor' && state.filePath === path) {
+      state.markSaved(undefined, text)
+    }
+    return true
+  }
+  downloadText(text, fileName, mime)
+  return true
+}
+
+/** Save binary data via a native save dialog in Tauri, or download in the browser. */
+export async function saveBlobFile(blob: Blob, fileName: string): Promise<boolean> {
+  if (isTauri()) {
+    const base64 = await blobToBase64(blob)
+    const path = await nativeSaveBinaryFile(base64, fileName, extensionOf(fileName))
+    return path !== null
+  }
+  downloadBlob(blob, fileName)
+  return true
 }
 
 export function downloadBlob(blob: Blob, fileName: string): void {

@@ -14,7 +14,7 @@ import { useEditor } from '../store/editor'
 import { TEMPLATES, createDeckFromTemplate, createDemoDeck } from '../model/templates'
 import { normalizeDeck } from '../model/schema'
 import { loadSession, type StoredSession } from '../lib/persistence'
-import { openDeckFromDisk } from '../lib/fileActions'
+import { openDeckFromDisk, resumeSession } from '../lib/fileActions'
 import { APP_VERSION } from '../lib/appVersion'
 
 function timeAgo(iso: string): string {
@@ -67,7 +67,7 @@ export function StartScreen() {
   }
   const resume = () => {
     if (!session) return
-    openDeck(session.deck, { fileName: session.fileName ?? undefined, markClean: true })
+    void resumeSession(session)
   }
   const importPptx = () =>
     void import('../lib/pptxActions').then((m) => m.openPptxFromDisk())

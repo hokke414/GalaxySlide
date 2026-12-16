@@ -5,7 +5,7 @@ import { jsPDF } from 'jspdf'
 import type { Deck, Slide } from '../model/types'
 import { SlideView } from '../render/SlideView'
 import { buildStandaloneHtml } from './exportHtml'
-import { downloadBlob, downloadText } from './persistence'
+import { saveBlobFile, saveTextFile } from './persistence'
 import { slugify } from '../store/editor'
 
 export interface ExportProgress {
@@ -77,7 +77,7 @@ export async function exportSlidesPngZip(
   deck: Deck,
   indices: number[],
   onProgress?: (p: ExportProgress) => void,
-): Promise<void> {
+): Promise<boolean> {
   const zip = new JSZip()
   const base = slugify(deck.meta.title)
   for (let i = 0; i < indices.length; i++) {
@@ -90,13 +90,13 @@ export async function exportSlidesPngZip(
   }
   onProgress?.({ current: indices.length, total: indices.length, label: 'ZIPを作成' })
   const blob = await zip.generateAsync({ type: 'blob' })
-  downloadBlob(blob, `${base}-png.zip`)
+  return saveBlobFile(blob, `${base}-png.zip`)
 }
 
 export async function exportDeckPdf(
   deck: Deck,
   onProgress?: (p: ExportProgress) => void,
-): Promise<void> {
+): Promise<boolean> {
   const { width, height } = deck.size
   const orientation = width >= height ? 'landscape' : 'portrait'
   const pdf = new jsPDF({
@@ -113,10 +113,10 @@ export async function exportDeckPdf(
     pdf.addImage(dataUrl, 'PNG', 0, 0, width, height, undefined, 'FAST')
   }
   onProgress?.({ current: deck.slides.length, total: deck.slides.length, label: 'PDFを保存' })
-  downloadBlob(pdf.output('blob'), `${slugify(deck.meta.title)}.pdf`)
+  return saveBlobFile(pdf.output('blob'), `${slugify(deck.meta.title)}.pdf`)
 }
 
-export function exportStandaloneHtml(deck: Deck): void {
+export async function exportStandaloneHtml(deck: Deck): Promise<boolean> {
   const html = buildStandaloneHtml(deck)
-  downloadText(html, `${slugify(deck.meta.title)}.html`, 'text/html')
+  return saveTextFile(html, `${slugify(deck.meta.title)}.html`, 'text/html')
 }

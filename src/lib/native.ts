@@ -63,6 +63,53 @@ export async function nativeSaveGlx(
   return { path, fileName: basename(path) }
 }
 
+const FILTER_NAMES: Record<string, string> = {
+  glx: 'GalaxySlide',
+  html: 'HTML',
+  pdf: 'PDF',
+  png: 'PNG',
+  zip: 'ZIP',
+  pptx: 'PowerPoint',
+}
+
+async function pickSavePath(suggestedName: string, extension: string): Promise<string | null> {
+  const ext = extension.replace(/^\./, '').toLowerCase()
+  const { save } = await import('@tauri-apps/plugin-dialog')
+  const selected = await save({
+    defaultPath: suggestedName,
+    filters: [{ name: FILTER_NAMES[ext] ?? ext.toUpperCase(), extensions: [ext] }],
+  })
+  if (!selected) return null
+  let path = selected
+  if (!extensionsMatch(path, ext)) path += `.${ext}`
+  return path
+}
+
+const extensionsMatch = (path: string, ext: string): boolean =>
+  path.toLowerCase().endsWith(`.${ext}`)
+
+export async function nativeSaveTextFile(
+  text: string,
+  suggestedName: string,
+  extension: string,
+): Promise<string | null> {
+  const path = await pickSavePath(suggestedName, extension)
+  if (!path) return null
+  await nativeWriteText(path, text)
+  return path
+}
+
+export async function nativeSaveBinaryFile(
+  base64: string,
+  suggestedName: string,
+  extension: string,
+): Promise<string | null> {
+  const path = await pickSavePath(suggestedName, extension)
+  if (!path) return null
+  await invoke('native_write_base64', { path, contents: base64 })
+  return path
+}
+
 export async function nativeOpenPptx(): Promise<{
   path: string
   name: string

@@ -145,7 +145,11 @@ export function TopBar() {
       <button className="icon-btn" onClick={() => void openDeckFromDisk()} title=".glx を開く">
         <FolderOpen size={16} />
       </button>
-      <button className="btn ghost" onClick={() => void saveCurrentDeck(false)} title="保存">
+      <button
+        className="btn ghost"
+        onClick={() => void saveCurrentDeck(false)}
+        title={`保存（現在のファイルに上書き） (${isMac ? '⌘S' : 'Ctrl+S'})`}
+      >
         <Save size={14} /> <span className="btn-label">保存</span>
       </button>
       <button className="btn ghost" onClick={() => setExportOpen(true)} title="書き出し">
