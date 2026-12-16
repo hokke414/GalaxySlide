@@ -377,6 +377,71 @@ textarea:focus-visible {
   padding: 0;
 }
 
+/* ------------------------------------------------------ deck settings */
+
+.deck-settings-entry {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  padding: 10px 10px 10px 12px;
+  border: 0;
+  border-bottom: 1px solid var(--line-soft);
+  background: var(--panel);
+  color: var(--text);
+  text-align: left;
+  transition: 0.14s;
+}
+.deck-settings-entry:hover {
+  background: var(--panel-2);
+}
+.deck-settings-entry-icon {
+  width: 28px;
+  height: 28px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 7px;
+  background: var(--panel-2);
+  border: 1px solid var(--line-soft);
+  color: var(--accent-ink);
+}
+.deck-settings-entry:hover .deck-settings-entry-icon {
+  border-color: var(--accent-line);
+  background: var(--accent-soft);
+}
+.deck-settings-entry-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.deck-settings-entry-title {
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+.deck-settings-entry-sub {
+  font-size: 9.5px;
+  color: var(--muted-2);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.deck-settings-entry-chevron {
+  flex: none;
+  color: var(--muted-2);
+}
+.deck-settings .theme-presets {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+.deck-settings .grid-2,
+.deck-settings .grid-3 {
+  gap: 10px;
+}
+
 /* ----------------------------------------------------------- slide list */
 
 .slide-list {
@@ -1063,18 +1128,20 @@ textarea:focus-visible {
 
 .theme-presets {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 6px;
 }
 .theme-card {
   border-radius: 7px;
   border: 1px solid var(--line);
-  padding: 7px;
+  padding: 5px;
   display: flex;
-  align-items: center;
-  gap: 7px;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 5px;
   background: var(--panel-2);
   text-align: left;
+  min-width: 0;
 }
 .theme-card:hover {
   border-color: #343a48;
@@ -1083,15 +1150,19 @@ textarea:focus-visible {
   border-color: var(--accent);
 }
 .theme-swatch {
-  width: 26px;
-  height: 26px;
-  border-radius: 5px;
+  width: 100%;
+  height: 22px;
+  border-radius: 4px;
   flex: none;
   border: 1px solid rgba(255, 255, 255, 0.12);
 }
 .theme-card .name {
-  font-size: 10.5px;
+  font-size: 9.5px;
   color: var(--text-dim);
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .align-grid {
@@ -1765,33 +1836,6 @@ textarea:focus-visible {
   transform-origin: center center;
   box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.06);
 }
-.presenter-hud {
-  position: absolute;
-  left: 50%;
-  bottom: 20px;
-  transform: translateX(-50%);
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  padding: 6px 9px;
-  border-radius: 999px;
-  background: rgba(18, 20, 27, 0.92);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  backdrop-filter: blur(14px);
-  z-index: 10;
-  opacity: 0;
-  transition: 0.2s;
-}
-.presenter.show-ui .presenter-hud {
-  opacity: 1;
-}
-.presenter-hud .count {
-  min-width: 54px;
-  text-align: center;
-  font-size: 11px;
-  color: var(--text-dim);
-  font-variant-numeric: tabular-nums;
-}
 .presenter-progress {
   position: absolute;
   left: 0;
@@ -1801,47 +1845,97 @@ textarea:focus-visible {
   transition: width 0.25s ease;
   z-index: 9;
 }
-.presenter-top {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  padding: 16px 20px;
-  display: flex;
-  justify-content: space-between;
-  color: rgba(255, 255, 255, 0.35);
-  font-size: 11px;
-  z-index: 9;
-  opacity: 0;
-  transition: 0.2s;
-}
-.presenter.show-ui .presenter-top {
-  opacity: 1;
-}
-.presenter-notes {
-  position: absolute;
-  right: 20px;
-  top: 20px;
-  width: 300px;
-  max-height: calc(100vh - 100px);
+.speaker-notes {
+  height: 100vh;
   overflow: auto;
-  padding: 16px 18px;
-  border-radius: 12px;
-  background: rgba(18, 20, 27, 0.95);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  backdrop-filter: blur(16px);
-  z-index: 12;
-  font-size: 12px;
-  line-height: 1.8;
-  color: var(--text-dim);
-  white-space: pre-wrap;
+  padding: 26px 28px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  background:
+    radial-gradient(620px 360px at 50% -10%, rgba(139, 156, 255, 0.08), transparent 65%),
+    var(--bg);
+  color: var(--text);
 }
-.presenter-notes h4 {
-  margin: 0 0 8px;
-  font-size: 9px;
-  letter-spacing: 0.14em;
+.sn-section {
+  flex: none;
+}
+.sn-label {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--muted-2);
+  margin-bottom: 10px;
+}
+.sn-step {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 0;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.sn-slide-name {
+  margin: 0 0 12px;
+  font-size: 20px;
+  line-height: 1.35;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--text);
+}
+.sn-notes {
+  font-size: 16px;
+  line-height: 1.9;
+  color: var(--text-dim);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.sn-notes.is-empty {
+  font-size: 13px;
+  color: var(--muted-2);
+}
+.sn-next {
+  margin-top: auto;
+  padding-top: 16px;
+  border-top: 1px solid var(--line-soft);
+}
+.sn-next-name {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-dim);
+  margin-bottom: 5px;
+}
+.sn-next-name.sn-empty {
+  color: var(--muted-2);
+  font-weight: 400;
+}
+.sn-next-notes {
+  font-size: 12px;
+  line-height: 1.75;
+  color: var(--muted);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 180px;
+  overflow: auto;
+}
+.speaker-notes-waiting {
+  margin: auto;
+  font-size: 13px;
+  color: var(--muted);
+}
+.speaker-notes-foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line-soft);
+  color: var(--muted-2);
+  font-size: 10px;
+  font-family: 'JetBrains Mono', monospace;
 }
 
 /* ------------------------------------------------------------- palette */
