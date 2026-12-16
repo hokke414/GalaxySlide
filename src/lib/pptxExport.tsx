@@ -101,10 +101,14 @@ async function svgToPng(svg: string, width: number, height: number): Promise<str
   try {
     const url = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`
     const image = new Image()
-    image.src = url
     await new Promise<void>((resolve, reject) => {
       image.onload = () => resolve()
       image.onerror = () => reject(new Error('SVGを変換できません'))
+      image.src = url
+      if (image.complete) {
+        if (image.naturalWidth > 0) resolve()
+        else reject(new Error('SVGを変換できません'))
+      }
     })
     const canvas = document.createElement('canvas')
     canvas.width = Math.max(8, Math.round(width * 2))
@@ -124,11 +128,12 @@ async function imageDataForExport(src: string): Promise<string | null> {
   if (!src.startsWith('data:image/svg')) return src
   // Rasterise SVG so PowerPoint has the most compatible image possible.
   const image = new Image()
-  image.src = src
   try {
     await new Promise<void>((resolve, reject) => {
       image.onload = () => resolve()
       image.onerror = () => reject(new Error('SVGを変換できません'))
+      image.src = src
+      if (image.complete && image.naturalWidth > 0) resolve()
     })
     const canvas = document.createElement('canvas')
     canvas.width = Math.max(8, image.naturalWidth || 800)
