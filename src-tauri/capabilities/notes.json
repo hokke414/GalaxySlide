@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "speaker-notes",
+  "description": "Permissions for the speaker notes popup window",
+  "windows": ["notes"],
+  "permissions": ["core:default"]
+}
