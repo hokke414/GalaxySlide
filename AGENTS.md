@@ -17,6 +17,13 @@
 - 接頭辞の例: `feat:` / `fix:` / `docs:` / `style:` / `refactor:` / `perf:` / `test:` / `build:` / `ci:` / `chore:` / `revert:`
 - ユーザーの無関係な未コミット変更を混ぜないこと（対象ファイルを明示して `git add` する）。
 
+## T3 Code `delegate_task` ルール
+
+T3 Code で `delegate_task` を使う場合、役割ごとに次のモデルを使うこと。
+
+- **コードレビュー:** Gemini Hydrogen High
+- **実装全般:** Opencode Go DeepSeek V4.1 Flash 1214
+
 ---
 
 # GalaxySlide デッキ編集ルール
