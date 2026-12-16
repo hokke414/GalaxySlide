@@ -21,6 +21,13 @@ import { makeCode, makeShape, makeTable, makeText } from '../model/defaults'
 import { resolveTheme } from '../model/theme'
 import { insertImageFile, replaceElementImage } from '../lib/insert'
 
+/** Elements selected by a marquee rectangle. Hidden and locked elements are skipped. */
+export function marqueeHitIds(elements: Element[], rect: Rect): string[] {
+  return elements
+    .filter((el) => !el.hidden && !el.locked && rectIntersects(rotatedBounds(el), rect))
+    .map((el) => el.id)
+}
+
 interface DragMoveState {
   kind: 'move'
   start: { x: number; y: number }
@@ -316,12 +323,13 @@ export function Canvas() {
       if (!moved) return
       const cur = toSlide(ev.clientX, ev.clientY)
       const rect = normRect(startPoint, cur)
-      const hits = useEditor
-        .getState()
-        .deck.slides.find((s) => s.id === currentSlideId)
-        ?.elements.filter((el) => !el.hidden && rectIntersects(rotatedBounds(el), rect))
-        .map((el) => el.id)
-      if (hits?.length) select(hits, additive)
+      const elements =
+        useEditor
+          .getState()
+          .deck.slides.find((s) => s.id === currentSlideId)
+          ?.elements ?? []
+      const hits = marqueeHitIds(elements, rect)
+      if (hits.length) select(hits, additive)
     }
     window.addEventListener('pointermove', move)
     window.addEventListener('pointerup', up)
@@ -722,23 +730,28 @@ export function Canvas() {
             <div className="hits" style={{ pointerEvents: 'none' }}>
               {slide.elements
                 .filter((el) => !el.hidden)
-                .map((el) => (
-                  <div
-                    key={el.id}
-                    className={`hit ${el.locked ? 'locked' : ''}`}
-                    data-element-id={el.id}
-                    style={{
-                      left: el.x,
-                      top: el.y,
-                      width: el.w,
-                      height: el.h,
-                      transform: el.rotation ? `rotate(${el.rotation}deg)` : undefined,
-                      pointerEvents: tool.type === 'select' ? 'auto' : 'none',
-                    }}
-                    onPointerDown={(e) => onHitPointerDown(e, el)}
-                    onDoubleClick={(e) => onHitDoubleClick(e, el)}
-                  />
-                ))}
+                .map((el) => {
+                  // Locked images (template backgrounds) stay selectable from the
+                  // layers panel but do not intercept canvas clicks.
+                  const lockedImage = !!el.locked && el.type === 'image'
+                  return (
+                    <div
+                      key={el.id}
+                      className={`hit ${el.locked ? 'locked' : ''}`}
+                      data-element-id={el.id}
+                      style={{
+                        left: el.x,
+                        top: el.y,
+                        width: el.w,
+                        height: el.h,
+                        transform: el.rotation ? `rotate(${el.rotation}deg)` : undefined,
+                        pointerEvents: tool.type === 'select' && !lockedImage ? 'auto' : 'none',
+                      }}
+                      onPointerDown={(e) => onHitPointerDown(e, el)}
+                      onDoubleClick={(e) => onHitDoubleClick(e, el)}
+                    />
+                  )
+                })}
             </div>
 
             <SelectionLayer
