@@ -1,4 +1,25 @@
-# AGENTS.md — editing GalaxySlide decks
+# AGENTS.md — GalaxySlide
+
+## タスク開始時の必須手順（Notion）
+
+作業を始める前に、Notion MCP で次のプロジェクトページを取得し、最新のルール・設計判断・変更履歴を確認すること。
+
+- https://app.notion.com/p/438f1a2ccda58096b2c8c4988c9e9bf9
+- Notion ページ ID: `438f1a2ccda58096b2c8c4988c9e9bf9`
+
+このページがプロジェクトの正となる情報源であり、AGENTS.md 相当の情報も集約されている。作業で生じた変更（変更内容・関連ファイル・判断理由・検証結果・残課題）は、完了時に同じ Notion ページの「変更履歴」へ追記すること。恒久的なルールや仕様の変更はページ本文にも反映する。Notion の内容とリポジトリ内の記述が食い違う場合は、作業前にユーザーへ確認する。
+
+## コミットルール
+
+作業が終了したら、変更を GitHub 推奨（Conventional Commits）の接頭辞を付けてコミットすること。
+
+- 形式: `<type>: <要約>`
+- 接頭辞の例: `feat:` / `fix:` / `docs:` / `style:` / `refactor:` / `perf:` / `test:` / `build:` / `ci:` / `chore:` / `revert:`
+- ユーザーの無関係な未コミット変更を混ぜないこと（対象ファイルを明示して `git add` する）。
+
+---
+
+# GalaxySlide デッキ編集ルール
 
 You are working on a **GalaxySlide** presentation. The file extension is `.glx`. It is a UTF-8, HTML-like text format — **not JSON**. Read `docs/glx-format.md` for the full reference.
 
