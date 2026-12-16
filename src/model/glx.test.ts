@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { createDemoDeck, createDeckFromTemplate } from './templates'
 import { parseGlx, serializeGlx } from './glx'
+import { THEME_PRESETS } from './theme'
 import { makeImage, makeSlide, makeTable, makeText } from './defaults'
 import { createDeck, makeCode } from './defaults'
 
@@ -119,8 +120,52 @@ describe('.glx markup', () => {
     const parsed = parseGlx(serializeGlx(deck))
     expect(parsed.ok).toBe(true)
     expect(parsed.deck.slides[0].background).toBe(deck.slides[0].background)
-    const img = parsed.deck.slides[0].elements.find((e) => e.type === 'image')
-    expect(img && img.type === 'image' ? img.src : '').toBe('assets/hero.png')
+    const img = parsed.deck.slides[0].elements.find(
+      (e) => e.type === 'image' && e.src === 'assets/hero.png',
+    )
+    expect(img).toBeTruthy()
+  })
+
+  it('bakes template background decoration into one locked image', () => {
+    for (const id of ['cover', 'section', 'quote', 'closing']) {
+      const deck = createDeckFromTemplate(id, 'Background')
+      const slide = deck.slides[0]
+      const bg = slide.elements[0]
+      expect(bg.type).toBe('image')
+      if (bg.type !== 'image') throw new Error('expected background image')
+      expect(bg.locked).toBe(true)
+      expect(bg.name).toBe('背景')
+      expect(bg.src).toMatch(/^data:image\/svg\+xml/)
+      expect(bg.x).toBe(0)
+      expect(bg.y).toBe(0)
+      expect(bg.w).toBe(1280)
+      expect(bg.h).toBe(720)
+      expect(slide.elements.some((e) => e.type === 'shape' && e.name === 'グロー')).toBe(false)
+    }
+
+    const themed = createDeckFromTemplate('cover', 'Ivory', 'ivory')
+    const ivyBg = themed.slides[0].elements[0]
+    if (ivyBg.type !== 'image') throw new Error('expected background image')
+    const svg = decodeURIComponent(ivyBg.src)
+    expect(svg).toContain('#245B78')
+
+    const parsed = parseGlx(serializeGlx(themed))
+    expect(parsed.ok).toBe(true)
+    const roundTrip = parsed.deck.slides[0].elements[0]
+    expect(roundTrip.type).toBe('image')
+    if (roundTrip.type !== 'image') throw new Error('expected background image')
+    expect(roundTrip.locked).toBe(true)
+    expect(roundTrip.src.startsWith('data:image/svg+xml')).toBe(true)
+    expect(atob(roundTrip.src.split(',')[1])).toContain('#245B78')
+  })
+
+  it('ships nine official themes including calm light options', () => {
+    expect(THEME_PRESETS).toHaveLength(9)
+    expect(new Set(THEME_PRESETS.map((p) => p.id)).size).toBe(9)
+    for (const id of ['ivory', 'slate', 'sand', 'mist']) {
+      const preset = THEME_PRESETS.find((p) => p.id === id)
+      expect(preset?.dark).toBe(false)
+    }
   })
 
   it('reports malformed markup with a line number', () => {
@@ -195,10 +240,10 @@ describe('.glx markup', () => {
   it('preserves explicitly provided ids', () => {
     const deck = createDeckFromTemplate('cover', 'Ids')
     deck.slides[0].id = 'cover-slide'
-    deck.slides[0].elements[0].id = 'glow-one'
+    deck.slides[0].elements[0].id = 'bg-one'
     const parsed = parseGlx(serializeGlx(deck))
     expect(parsed.deck.slides[0].id).toBe('cover-slide')
-    expect(parsed.deck.slides[0].elements[0].id).toBe('glow-one')
+    expect(parsed.deck.slides[0].elements[0].id).toBe('bg-one')
   })
 
 })

@@ -6,8 +6,8 @@ const MOD = isMac ? '⌘' : 'Ctrl'
 
 const SHORTCUTS: { label: string; keys: string[] }[] = [
   { label: 'コマンドパレット', keys: [MOD, 'K'] },
-  { label: '保存', keys: [MOD, 'S'] },
-  { label: '別名で保存', keys: [MOD, '⇧', 'S'] },
+  { label: '保存（現在のファイルに上書き）', keys: [MOD, 'S'] },
+  { label: '別名で保存（書き出し）', keys: [MOD, '⇧', 'S'] },
   { label: '.glx を開く', keys: [MOD, 'O'] },
   { label: '元に戻す', keys: [MOD, 'Z'] },
   { label: 'やり直す', keys: [MOD, '⇧', 'Z'] },
@@ -27,6 +27,8 @@ const SHORTCUTS: { label: string; keys: string[] }[] = [
   { label: '表', keys: ['B'] },
   { label: '選択要素を編集', keys: ['Enter'] },
   { label: '発表を開始', keys: ['F5'] },
+  { label: 'スピーカーノート（発表中）', keys: ['N'] },
+  { label: '全画面表示（発表中）', keys: ['F'] },
   { label: '全体を表示', keys: [MOD, '0'] },
   { label: 'ズーム', keys: [MOD, '+ スクロール'] },
   { label: '一時的にパン', keys: ['Space', '+ ドラッグ'] },
@@ -66,7 +68,8 @@ export function ShortcutsDialog() {
         ))}
       </div>
       <div style={{ marginTop: 14, fontSize: 10.5, color: 'var(--muted-2)', lineHeight: 1.7 }}>
-        ヒント: スライド上の要素をダブルクリックするとテキストを直接編集できます。
+        ヒント: 保存済みのファイルを開いている間は1分ごとに自動保存されます。
+        スライド上の要素をダブルクリックするとテキストを直接編集できます。
         回転ハンドルを使うときは Shift で15°刻み、リサイズ時は Shift で比率を固定します。
       </div>
     </Modal>

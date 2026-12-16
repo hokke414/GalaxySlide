@@ -181,7 +181,7 @@ function ImageBox({ element, theme }: { element: ImageElement; theme: DeckTheme 
         overflow: 'hidden',
         boxShadow: shadow,
         background: fill,
-        border: `1px solid ${resolveTheme('$border', theme)}`,
+        border: radius > 0 ? `1px solid ${resolveTheme('$border', theme)}` : 'none',
         boxSizing: 'border-box',
         position: 'relative',
       }}

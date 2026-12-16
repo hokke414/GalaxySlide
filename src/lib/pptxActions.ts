@@ -1,8 +1,8 @@
 import { useEditor } from '../store/editor'
 import { importPptx, looksLikePptx } from './pptxImport'
 import { buildDeckPptx, pptxFileName } from './pptxExport'
-import { downloadBlob } from './persistence'
-import { isTauri, nativeOpenPptx, nativeSavePptx } from './native'
+import { saveBlobFile } from './persistence'
+import { isTauri, nativeOpenPptx } from './native'
 import { stopFileWatch } from './fileActions'
 import type { ExportProgress } from './exportDeck'
 
@@ -12,17 +12,6 @@ const base64ToBuffer = (base64: string): ArrayBuffer => {
   for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i)
   return bytes.buffer
 }
-
-const blobToBase64 = (blob: Blob): Promise<string> =>
-  new Promise((resolve, reject) => {
-    const reader = new FileReader()
-    reader.onload = () => {
-      const text = String(reader.result)
-      resolve(text.slice(text.indexOf(',') + 1))
-    }
-    reader.onerror = () => reject(reader.error ?? new Error('変換に失敗しました'))
-    reader.readAsDataURL(blob)
-  })
 
 function pickPptxInBrowser(): Promise<{ name: string; buffer: ArrayBuffer } | null> {
   return new Promise((resolve) => {
@@ -94,16 +83,7 @@ export async function openPptxFromDisk(): Promise<void> {
 }
 
 export async function savePptxBlob(blob: Blob, deckFileName: string): Promise<boolean> {
-  if (isTauri()) {
-    const base64 = await blobToBase64(blob)
-    const path = await nativeSavePptx(base64, deckFileName)
-    if (!path) return false
-    useEditor.getState().notify(`${path.split(/[\\/]/).pop()} を書き出しました`, 'success')
-    return true
-  }
-  downloadBlob(blob, deckFileName)
-  useEditor.getState().notify(`${deckFileName} をダウンロードしました`, 'success')
-  return true
+  return saveBlobFile(blob, deckFileName)
 }
 
 export async function exportDeckToPptx(
@@ -112,7 +92,10 @@ export async function exportDeckToPptx(
   const state = useEditor.getState()
   try {
     const blob = await buildDeckPptx(state.deck, onProgress)
-    await savePptxBlob(blob, pptxFileName(state.deck))
+    const name = pptxFileName(state.deck)
+    if (await savePptxBlob(blob, name)) {
+      state.notify(`${name} を書き出しました`, 'success')
+    }
   } catch (err) {
     state.notify(`PPTXの書き出しに失敗しました: ${(err as Error).message}`, 'error')
   }

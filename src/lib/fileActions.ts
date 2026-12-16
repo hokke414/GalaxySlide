@@ -1,6 +1,11 @@
 import { useEditor } from '../store/editor'
 import { parseGlx, serializeGlx } from '../model/glx'
-import { pickAndReadFile, suggestedFileName, saveDeckToFile } from './persistence'
+import {
+  pickAndReadFile,
+  suggestedFileName,
+  saveDeckToFile,
+  type StoredSession,
+} from './persistence'
 import {
   basename,
   isTauri,
@@ -15,46 +20,180 @@ const isAbort = (err: unknown) => (err as DOMException)?.name === 'AbortError'
 
 let watchedPath: string | null = null
 let pollTimer: ReturnType<typeof setInterval> | null = null
+let autosaveTimer: ReturnType<typeof setInterval> | null = null
+let activeSave: Promise<void> | null = null
+let lastAutosaveError: string | null = null
 let initialized = false
 
-export async function saveCurrentDeck(forcePicker = false): Promise<void> {
+const AUTOSAVE_INTERVAL_MS = 60_000
+
+interface PersistOptions {
+  forcePicker: boolean
+  /** Suppress the success toast and picker; used by the periodic auto-save. */
+  silent: boolean
+  /** Only write to a file that is already associated with the deck. */
+  auto: boolean
+}
+
+async function persistCurrentDeck(opts: PersistOptions): Promise<void> {
   const store = useEditor.getState()
-  if (!store.deck) return
+  if (!store.deck || store.session !== 'editor') return
+  const deck = store.deck
+  const documentSeq = store.documentSeq
+  const text = serializeGlx(deck)
   try {
     if (isTauri()) {
-      const text = serializeGlx(store.deck)
+      if (opts.auto && !store.filePath) return
+      if (opts.auto && store.filePath) {
+        let currentDiskText: string | null = null
+        try {
+          currentDiskText = await nativeReadText(store.filePath)
+        } catch {
+          // The file may be missing; preserve the existing save behaviour.
+        }
+        if (useEditor.getState().documentSeq !== documentSeq) return
+        if (
+          currentDiskText !== null &&
+          store.diskText !== null &&
+          currentDiskText !== store.diskText &&
+          currentDiskText !== text
+        ) {
+          applyExternalText(store.filePath, currentDiskText)
+          return
+        }
+      }
       const result = await nativeSaveGlx(
-        forcePicker ? null : store.filePath,
+        opts.forcePicker ? null : store.filePath,
         text,
-        suggestedFileName(store.fileName, store.deck.meta.title),
+        suggestedFileName(store.fileName, deck.meta.title),
       )
       if (!result) return
-      store.setFilePath(result.path)
-      store.setFileName(result.fileName)
-      store.setFileHandle(null)
-      store.markSaved(undefined, text)
+      const current = useEditor.getState()
+      if (current.session !== 'editor' || current.documentSeq !== documentSeq) return
+      const sameDeck = current.deck === deck
+      current.setFilePath(result.path)
+      current.setFileName(result.fileName)
+      current.setFileHandle(null)
+      current.markSaved(undefined, text, { keepDirty: !sameDeck })
+      lastAutosaveError = null
       await startWatching(result.path)
-      store.notify(`${result.fileName} を保存しました`, 'success')
+      if (!opts.silent) current.notify(`${result.fileName} を保存しました`, 'success')
       return
     }
 
-    const result = await saveDeckToFile(store.deck, {
-      handle: forcePicker ? null : store.fileHandle,
-      fileName: store.fileName,
-      forcePicker,
+    const current = useEditor.getState()
+    if (opts.auto && !current.fileHandle) return
+    const result = await saveDeckToFile(deck, {
+      handle: opts.forcePicker ? null : current.fileHandle,
+      fileName: current.fileName,
+      forcePicker: opts.forcePicker,
     })
-    store.setFileHandle(result.handle)
-    store.setFileName(result.fileName)
-    store.setFilePath(null)
-    store.markSaved(result.savedAt, serializeGlx(store.deck))
-    store.notify(
-      result.downloaded ? `${result.fileName} をダウンロードしました` : `${result.fileName} を保存しました`,
-      'success',
-    )
+    const after = useEditor.getState()
+    if (after.session !== 'editor' || after.documentSeq !== documentSeq) return
+    const sameDeck = after.deck === deck
+    after.setFileHandle(result.handle)
+    after.setFileName(result.fileName)
+    after.setFilePath(null)
+    after.markSaved(result.savedAt, text, { keepDirty: !sameDeck })
+    lastAutosaveError = null
+    if (!opts.silent) {
+      after.notify(
+        result.downloaded ? `${result.fileName} をダウンロードしました` : `${result.fileName} を保存しました`,
+        'success',
+      )
+    }
   } catch (err) {
     if (isAbort(err)) return
-    store.notify(`保存に失敗しました: ${(err as Error).message}`, 'error')
+    const message = `${opts.auto ? '自動保存' : '保存'}に失敗しました: ${(err as Error).message}`
+    if (opts.auto) {
+      if (message === lastAutosaveError) return
+      lastAutosaveError = message
+    }
+    useEditor.getState().notify(message, 'error')
   }
+}
+
+export async function saveCurrentDeck(forcePicker = false): Promise<void> {
+  // Let an in-flight auto-save finish first so a manual save always writes the
+  // latest deck state.
+  if (activeSave) await activeSave.catch(() => undefined)
+  const run = persistCurrentDeck({ forcePicker, silent: false, auto: false })
+  activeSave = run
+  try {
+    await run
+  } finally {
+    if (activeSave === run) activeSave = null
+  }
+}
+
+/** Save dirty edits to the currently associated file once a minute. */
+export async function autosaveCurrentDeck(): Promise<void> {
+  if (activeSave) return
+  const state = useEditor.getState()
+  if (state.session !== 'editor' || !state.dirty) return
+  if (state.presenting || state.externalChange || state.importError) return
+  const hasTarget = isTauri() ? Boolean(state.filePath) : Boolean(state.fileHandle)
+  if (!hasTarget) return
+  if (serializeGlx(state.deck) === state.diskText) {
+    state.markSaved(undefined, state.diskText ?? undefined)
+    return
+  }
+  const run = persistCurrentDeck({ forcePicker: false, silent: true, auto: true })
+  activeSave = run
+  try {
+    await run
+  } finally {
+    if (activeSave === run) activeSave = null
+  }
+}
+
+/**
+ * Resume the persisted working session from the start screen.
+ *
+ * When the session is tied to a file on disk, inspect the disk copy first so
+ * that unsaved edits are not silently overwritten by the focus/poll watcher
+ * and the dirty flag / diskText baseline stay consistent with what is on disk.
+ */
+export async function resumeSession(session: StoredSession): Promise<void> {
+  const filePath = session.filePath ?? undefined
+  if (isTauri() && filePath) {
+    try {
+      const diskText = await nativeReadText(filePath)
+      const localText = serializeGlx(session.deck)
+      let same = diskText === localText
+      if (!same) {
+        const parsed = parseGlx(diskText)
+        same = parsed.ok && serializeGlx(parsed.deck) === localText
+      }
+      useEditor.getState().openDeck(session.deck, {
+        fileName: session.fileName ?? undefined,
+        filePath,
+        markClean: same,
+        diskText,
+      })
+      await startWatching(filePath)
+      return
+    } catch {
+      stopFileWatch()
+      const state = useEditor.getState()
+      state.openDeck(session.deck, {
+        fileName: session.fileName ?? undefined,
+        markClean: false,
+      })
+      state.notify(
+        `${basename(filePath)} を読み込めなかったため、未保存の編集として開きました`,
+        'error',
+      )
+      return
+    }
+  }
+
+  useEditor.getState().openDeck(session.deck, {
+    fileName: session.fileName ?? undefined,
+    filePath,
+    markClean: true,
+  })
+  if (filePath) await startWatching(filePath)
 }
 
 export async function openDeckFromDisk(): Promise<void> {
@@ -197,18 +336,25 @@ export async function checkCurrentFile(): Promise<void> {
   await handleExternalChange(state.filePath)
 }
 
-/** Register focus + polling fallbacks. Returns a cleanup function. */
+/** Register focus + polling fallbacks and the 1-minute auto-save. Returns a cleanup function. */
 export function initFileIntegration(): () => void {
-  if (!isTauri() || initialized) return () => undefined
+  if (initialized) return () => undefined
   initialized = true
   const onFocus = () => void checkCurrentFile()
-  window.addEventListener('focus', onFocus)
-  pollTimer = setInterval(() => void checkCurrentFile(), 10000)
+  if (isTauri()) {
+    window.addEventListener('focus', onFocus)
+    pollTimer = setInterval(() => void checkCurrentFile(), 10000)
+  }
+  autosaveTimer = setInterval(() => void autosaveCurrentDeck(), AUTOSAVE_INTERVAL_MS)
   return () => {
     initialized = false
-    window.removeEventListener('focus', onFocus)
+    if (isTauri()) window.removeEventListener('focus', onFocus)
     if (pollTimer) clearInterval(pollTimer)
+    if (autosaveTimer) clearInterval(autosaveTimer)
     pollTimer = null
+    autosaveTimer = null
+    activeSave = null
+    lastAutosaveError = null
     stopFileWatch()
   }
 }

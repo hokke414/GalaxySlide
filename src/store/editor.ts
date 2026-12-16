@@ -71,12 +71,15 @@ interface EditorState {
   savedAt: string | null
   /** The exact .glx text last read from / written to disk. */
   diskText: string | null
+  /** Increments whenever a different document is opened. Guards async saves. */
+  documentSeq: number
   externalChange: ExternalChange | null
   presenting: boolean
   presentIndex: number
   paletteOpen: boolean
   shortcutsOpen: boolean
   exportOpen: boolean
+  deckSettingsOpen: boolean
   gitDiffOpen: boolean
   updateOpen: boolean
   importError: string | null
@@ -149,6 +152,7 @@ interface EditorState {
   setPaletteOpen: (open: boolean) => void
   setShortcutsOpen: (open: boolean) => void
   setExportOpen: (open: boolean) => void
+  setDeckSettingsOpen: (open: boolean) => void
   setGitDiffOpen: (open: boolean) => void
   setUpdateOpen: (open: boolean) => void
   startPresentation: (index?: number) => void
@@ -159,7 +163,7 @@ interface EditorState {
   setFileName: (name: string | null) => void
   setFilePath: (path: string | null) => void
   setFileHandle: (handle: FileSystemFileHandle | null) => void
-  markSaved: (savedAt?: string, diskText?: string) => void
+  markSaved: (savedAt?: string, diskText?: string, opts?: { keepDirty?: boolean }) => void
   setDiskText: (text: string | null) => void
   setImportError: (message: string | null) => void
   notify: (message: string, kind?: Toast['kind']) => void
@@ -246,12 +250,14 @@ export const useEditor = create<EditorState>((set, get) => {
     dirty: false,
     savedAt: null,
     diskText: null,
+    documentSeq: 0,
     externalChange: null,
     presenting: false,
     presentIndex: 0,
     paletteOpen: false,
     shortcutsOpen: false,
     exportOpen: false,
+    deckSettingsOpen: false,
     gitDiffOpen: false,
     updateOpen: false,
     importError: null,
@@ -264,9 +270,10 @@ export const useEditor = create<EditorState>((set, get) => {
 
     startNewDeck: (templateId = 'cover', title = 'Untitled deck') => {
       const deck = createDeckFromTemplate(templateId, title)
-      set({
+      set((state) => ({
         session: 'editor',
         deck,
+        documentSeq: state.documentSeq + 1,
         currentSlideId: deck.slides[0]?.id ?? '',
         selection: [],
         editingId: null,
@@ -279,15 +286,16 @@ export const useEditor = create<EditorState>((set, get) => {
         savedAt: null,
         diskText: null,
         externalChange: null,
-      })
+      }))
       lastHistoryKey = null
     },
 
     openDeck: (deck, opts = {}) => {
       const first = deck.slides[0]?.id ?? ''
-      set({
+      set((state) => ({
         session: 'editor',
         deck,
+        documentSeq: state.documentSeq + 1,
         currentSlideId: first,
         selection: [],
         editingId: null,
@@ -300,9 +308,10 @@ export const useEditor = create<EditorState>((set, get) => {
         savedAt: opts.markClean === false ? null : new Date().toISOString(),
         diskText: opts.diskText ?? null,
         externalChange: null,
+        deckSettingsOpen: false,
         view: 'canvas',
         importError: null,
-      })
+      }))
       lastHistoryKey = null
     },
 
@@ -333,6 +342,7 @@ export const useEditor = create<EditorState>((set, get) => {
           : deck.slides[Math.max(0, Math.min(oldIndex, deck.slides.length - 1))]?.id ?? ''
         return {
           deck,
+          documentSeq: state.documentSeq + 1,
           past: [],
           future: [],
           currentSlideId: keepId,
@@ -371,7 +381,14 @@ export const useEditor = create<EditorState>((set, get) => {
     },
 
     goHome: () => {
-      set({ session: 'home', presenting: false, paletteOpen: false, externalChange: null })
+      set((state) => ({
+        session: 'home',
+        documentSeq: state.documentSeq + 1,
+        presenting: false,
+        paletteOpen: false,
+        deckSettingsOpen: false,
+        externalChange: null,
+      }))
       lastHistoryKey = null
     },
 
@@ -414,7 +431,7 @@ export const useEditor = create<EditorState>((set, get) => {
       const state = get()
       const slide =
         templateId && templateId !== 'blank'
-          ? getTemplate(templateId).create({})[0] ?? makeSlide({ elements: [] })
+          ? getTemplate(templateId).create({ theme: state.deck.theme })[0] ?? makeSlide({ elements: [] })
           : makeSlide({ name: `スライド ${state.deck.slides.length + 1}`, elements: [] })
       slide.id = newId('sl')
       const slides = [...state.deck.slides]
@@ -871,6 +888,8 @@ export const useEditor = create<EditorState>((set, get) => {
 
     setExportOpen: (open) => set({ exportOpen: open }),
 
+    setDeckSettingsOpen: (open) => set({ deckSettingsOpen: open }),
+
     setGitDiffOpen: (open) => set({ gitDiffOpen: open }),
 
     setUpdateOpen: (open) => set({ updateOpen: open }),
@@ -901,10 +920,10 @@ export const useEditor = create<EditorState>((set, get) => {
 
     setFileHandle: (handle) => set({ fileHandle: handle }),
 
-    markSaved: (savedAt, diskText) => {
+    markSaved: (savedAt, diskText, opts) => {
       const stamp = savedAt ?? new Date().toISOString()
       set((state) => ({
-        dirty: false,
+        dirty: opts?.keepDirty ? state.dirty : false,
         savedAt: stamp,
         diskText: diskText ?? state.diskText,
         deck: { ...state.deck, meta: { ...state.deck.meta, updatedAt: stamp } },

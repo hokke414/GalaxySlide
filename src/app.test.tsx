@@ -34,8 +34,15 @@ describe('app shell', () => {
 
     fireEvent.click(screen.getByText('新しいスライド'))
     await new Promise((r) => setTimeout(r, 50))
-    expect(document.body.textContent).toContain('発表')
     expect(document.body.textContent).toContain('デザイン')
+
+    // Global deck settings live behind the entry at the top of the left panel.
+    fireEvent.click(screen.getByText('全体のスライド設定'))
+    expect(screen.getByRole('dialog', { name: '全体のスライド設定' })).toBeTruthy()
+    expect(document.body.textContent).toContain('テーマ')
+    expect(document.body.textContent).toContain('書き出し')
+    fireEvent.click(screen.getByText('閉じる'))
+    expect(screen.queryByRole('dialog', { name: '全体のスライド設定' })).toBeNull()
 
     // Create and undo a slide.
     fireEvent.click(screen.getByTitle('スライドを追加'))
@@ -49,6 +56,8 @@ describe('app shell', () => {
     fireEvent.keyDown(window, { key: 'k', ctrlKey: true })
     await new Promise((r) => setTimeout(r, 20))
     expect(document.querySelector('.palette')).toBeTruthy()
+    fireEvent.click(screen.getByText('全体のスライド設定を開く'))
+    expect(screen.getByRole('dialog', { name: '全体のスライド設定' })).toBeTruthy()
     fireEvent.keyDown(window, { key: 'Escape' })
   })
 

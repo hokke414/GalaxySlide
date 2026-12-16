@@ -1,4 +1,4 @@
-import type { DeckTheme, ShapeKind, Slide, TextElement, TextStyle } from './types'
+import type { DeckTheme, ImageElement, ShapeKind, Slide, TextElement, TextStyle } from './types'
 import {
   makeCode,
   makeIcon,
@@ -10,6 +10,7 @@ import {
   newDeckMeta,
 } from './defaults'
 import { createDeck } from './defaults'
+import { DEFAULT_THEME, getThemePreset, resolveTheme } from './theme'
 
 /**
  * A small self-contained abstract artwork so the image template looks good
@@ -167,47 +168,130 @@ const rect = (
     name: extra.name ?? '図形',
   })
 
-const glow = (x: number, y: number, size: number, fill: string, opacity = 0.22) =>
-  makeShape('ellipse', {
-    x,
-    y,
-    w: size,
-    h: size,
-    fill,
-    strokeWidth: 0,
-    opacity,
-    blur: 90,
-    name: 'グロー',
+const escapeSvg = (value: string): string =>
+  value
+    .replace(/&/g, '&amp;')
+    .replace(/"/g, '&quot;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+
+interface BackgroundGlow {
+  x: number
+  y: number
+  w: number
+  h: number
+  color: string
+  opacity?: number
+  blur?: number
+}
+
+interface BackgroundRect {
+  x: number
+  y: number
+  w: number
+  h: number
+  fill?: string
+  gradient?: [string, string, string]
+  radius?: number
+  opacity?: number
+}
+
+/**
+ * Bake the decorative background (glows and accent bars) into one locked
+ * image so template layouts cannot be broken by touching individual shapes.
+ */
+function templateBackground(
+  theme: DeckTheme,
+  spec: { glows?: BackgroundGlow[]; rects?: BackgroundRect[] },
+): ImageElement {
+  const defs: string[] = []
+  const shapes: string[] = []
+  ;(spec.glows ?? []).forEach((g, i) => {
+    const blur = g.blur ?? 90
+    defs.push(
+      `<filter id="glow-${i}" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="${blur}"/></filter>`,
+    )
+    const fill = escapeSvg(resolveTheme(g.color, theme, theme.accent))
+    shapes.push(
+      `<ellipse cx="${g.x + g.w / 2}" cy="${g.y + g.h / 2}" rx="${g.w / 2}" ry="${g.h / 2}" fill="${fill}" opacity="${g.opacity ?? 1}" filter="url(#glow-${i})"/>`,
+    )
   })
+  ;(spec.rects ?? []).forEach((r, i) => {
+    const attrs = [`x="${r.x}"`, `y="${r.y}"`, `width="${r.w}"`, `height="${r.h}"`]
+    if (r.radius) attrs.push(`rx="${r.radius}"`)
+    if (r.opacity !== undefined) attrs.push(`opacity="${r.opacity}"`)
+    if (r.gradient) {
+      const [start, middle, end] = r.gradient
+      defs.push(
+        `<linearGradient id="fill-${i}" x1="0" y1="0" x2="${r.w}" y2="0" gradientUnits="userSpaceOnUse">` +
+          `<stop offset="0" stop-color="${escapeSvg(resolveTheme(start, theme, theme.accent))}"/>` +
+          `<stop offset="0.55" stop-color="${escapeSvg(resolveTheme(middle, theme, theme.accent2))}"/>` +
+          `<stop offset="1" stop-color="${escapeSvg(resolveTheme(end, theme, theme.text))}"/>` +
+          `</linearGradient>`,
+      )
+      attrs.push(`fill="url(#fill-${i})"`)
+    } else {
+      attrs.push(`fill="${escapeSvg(resolveTheme(r.fill, theme, theme.border))}"`)
+    }
+    shapes.push(`<rect ${attrs.join(' ')}/>`)
+  })
+  const svg =
+    `<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">` +
+    (defs.length ? `<defs>${defs.join('')}</defs>` : '') +
+    shapes.join('') +
+    `</svg>`
+  return makeImage({
+    x: 0,
+    y: 0,
+    w: 1280,
+    h: 720,
+    src: `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`,
+    fit: 'cover',
+    radius: 0,
+    shadow: 'none',
+    alt: '背景',
+    name: '背景',
+    locked: true,
+  })
+}
 
 export interface TemplateContext {
   title?: string
   author?: string
+  theme?: DeckTheme
 }
+
+const themeOf = (ctx: TemplateContext): DeckTheme => ctx.theme ?? DEFAULT_THEME
 
 /* ------------------------------------------------------------------ cover */
 
 function cover(ctx: TemplateContext = {}): Slide[] {
   const title = ctx.title ?? 'GalaxySlide'
   const year = new Date().getFullYear()
+  const theme = themeOf(ctx)
   return [
     makeSlide({
       name: 'タイトル',
       background: '$background',
       notes: 'オープニング。タイトルと結論を最初に伝えます。',
       elements: [
-        glow(-260, -320, 760, '$accent', 0.28),
-        glow(860, 380, 700, '$accent2', 0.2),
-        makeShape('rect', {
-          x: 0,
-          y: 0,
-          w: 1280,
-          h: 6,
-          fill: 'linear-gradient(90deg, $accent, $accent2 55%, #F2E7D0)',
-          strokeWidth: 0,
-          name: 'トップバー',
+        templateBackground(theme, {
+          glows: [
+            { x: -260, y: -320, w: 760, h: 760, color: '$accent', opacity: 0.28 },
+            { x: 860, y: 380, w: 700, h: 700, color: '$accent2', opacity: 0.2 },
+          ],
+          rects: [
+            {
+              x: 0,
+              y: 0,
+              w: 1280,
+              h: 6,
+              gradient: ['$accent', '$accent2', '#F2E7D0'],
+            },
+            { x: 88, y: 92, w: 40, h: 4, fill: '$accent', radius: 2 },
+            { x: 88, y: 636, w: 1104, h: 1, fill: '$border' },
+          ],
         }),
-        rect(88, 92, 40, 4, '$accent', { radius: 2, name: 'アクセントバー' }),
         eyebrow(144, 80, 'HUMAN × AI PRESENTATION', '$text'),
         heading(80, 246, 980, 220, title, 92, { fontWeight: 800, letterSpacing: -3.5 }),
         body(
@@ -220,7 +304,6 @@ function cover(ctx: TemplateContext = {}): Slide[] {
           '$muted',
           { lineHeight: 1.5 },
         ),
-        rect(88, 636, 1104, 1, '$border', { name: 'フッター線' }),
         body(88, 660, 600, 28, ctx.author ?? 'GalaxySlide Team', 16, '$muted', {}, '登壇者'),
         body(880, 660, 312, 28, `${year} / .glx`, 16, '$muted', { align: 'right', fontFamily: '$monoFont' }, '日付'),
         makeText({
@@ -299,12 +382,16 @@ function agenda(): Slide[] {
 
 /* ---------------------------------------------------------------- section */
 
-function section(): Slide[] {
+function section(ctx: TemplateContext = {}): Slide[] {
+  const theme = themeOf(ctx)
   return [
     makeSlide({
       name: 'セクション区切り',
       elements: [
-        glow(920, -200, 620, '$accent2', 0.18),
+        templateBackground(theme, {
+          glows: [{ x: 920, y: -200, w: 620, h: 620, color: '$accent2', opacity: 0.18 }],
+          rects: [{ x: 88, y: 270, w: 48, h: 4, fill: '$accent', radius: 2 }],
+        }),
         makeText({
           x: 780,
           y: 300,
@@ -325,7 +412,6 @@ function section(): Slide[] {
           opacity: 0.7,
         }),
         eyebrow(88, 236, 'SECTION 02'),
-        rect(88, 270, 48, 4, '$accent', { radius: 2 }),
         heading(84, 300, 720, 190, '設計原則', 76, { fontWeight: 800, letterSpacing: -2 }),
         body(88, 500, 620, 80, 'ひとつのファイル。\nふたつの編集者。', 26, '$muted', { lineHeight: 1.5 }),
         body(88, 660, 500, 24, 'GalaxySlide / .glx format', 14, '$muted', { fontFamily: '$monoFont' }),
@@ -385,12 +471,16 @@ function twoColumn(): Slide[] {
 
 /* ------------------------------------------------------------------ quote */
 
-function quote(): Slide[] {
+function quote(ctx: TemplateContext = {}): Slide[] {
+  const theme = themeOf(ctx)
   return [
     makeSlide({
       name: '引用',
       elements: [
-        glow(-220, 340, 640, '$accent', 0.16),
+        templateBackground(theme, {
+          glows: [{ x: -220, y: 340, w: 640, h: 640, color: '$accent', opacity: 0.16 }],
+          rects: [{ x: 214, y: 570, w: 56, h: 2, fill: '$accent' }],
+        }),
         makeText({
           x: 88,
           y: 40,
@@ -427,7 +517,6 @@ function quote(): Slide[] {
             fontFamily: '$headingFont',
           },
         }),
-        rect(214, 570, 56, 2, '$accent'),
         body(214, 594, 700, 28, 'GalaxySlide Design Principles — 2026', 16, '$muted', {
           fontFamily: '$monoFont',
         }),
@@ -619,13 +708,19 @@ function tableSlide(): Slide[] {
 
 /* ---------------------------------------------------------------- closing */
 
-function closing(): Slide[] {
+function closing(ctx: TemplateContext = {}): Slide[] {
+  const theme = themeOf(ctx)
   return [
     makeSlide({
       name: 'クロージング',
       elements: [
-        glow(380, 120, 620, '$accent', 0.24),
-        glow(760, 300, 460, '$accent2', 0.16),
+        templateBackground(theme, {
+          glows: [
+            { x: 380, y: 120, w: 620, h: 620, color: '$accent', opacity: 0.24 },
+            { x: 760, y: 300, w: 460, h: 460, color: '$accent2', opacity: 0.16 },
+          ],
+          rects: [{ x: 590, y: 520, w: 100, h: 3, fill: '$accent', radius: 2 }],
+        }),
         makeText({
           x: 140,
           y: 214,
@@ -648,7 +743,6 @@ function closing(): Slide[] {
           align: 'center',
           lineHeight: 1.6,
         }),
-        rect(590, 520, 100, 3, '$accent', { radius: 2 }),
         body(240, 552, 800, 30, 'hello@galaxyslide.dev   ·   github.com/hokke414/GalaxySlide', 15, '$muted', {
           align: 'center',
           fontFamily: '$monoFont',
@@ -694,7 +788,8 @@ export function createDeckFromTemplate(
   themeId = 'midnight',
 ): ReturnType<typeof createDeck> {
   const template = getTemplate(templateId)
-  const slides = template.create({ title })
+  const theme = getThemePreset(themeId).theme
+  const slides = template.create({ title, theme })
   const deck = createDeck({ title, themeId, slides })
   deck.meta = { ...newDeckMeta(title), title }
   return deck
@@ -703,16 +798,17 @@ export function createDeckFromTemplate(
 /** A complete demo deck used by `npm run glx -- new demo.glx --demo`. */
 export function createDemoDeck(themeId = 'midnight'): ReturnType<typeof createDeck> {
   const title = 'GalaxySlide — 人とAIのスライド制作'
+  const theme = getThemePreset(themeId).theme
   const slides = [
-    ...cover({ title: 'GalaxySlide', author: 'hokke414' }),
+    ...cover({ title: 'GalaxySlide', author: 'hokke414', theme }),
     ...agenda(),
-    ...section(),
+    ...section({ theme }),
     ...twoColumn(),
     ...stats(),
     ...code(),
-    ...quote(),
+    ...quote({ theme }),
     ...imageSlide(),
-    ...closing(),
+    ...closing({ theme }),
   ]
   const deck = createDeck({ title, themeId, slides })
   deck.meta = {

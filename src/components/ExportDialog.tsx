@@ -12,10 +12,9 @@ import {
 import { useEditor } from '../store/editor'
 import { Modal } from './ui'
 import { serializeGlx } from '../model/glx'
-import { downloadText, suggestedFileName } from '../lib/persistence'
+import { saveBlobFile, saveTextFile, suggestedFileName } from '../lib/persistence'
 import { slugify } from '../store/editor'
 import type { ExportProgress } from '../lib/exportDeck'
-import { downloadBlob } from '../lib/persistence'
 import { saveCurrentDeck } from '../lib/fileActions'
 import { copyText } from '../lib/clipboard'
 
@@ -61,13 +60,13 @@ export function ExportDialog() {
       const { renderSlidePng } = await import('../lib/exportDeck')
       const dataUrl = await renderSlidePng(deck, deck.slides[currentIndex], 2)
       const blob = await (await fetch(dataUrl)).blob()
-      downloadBlob(blob, `${base}-${String(currentIndex + 1).padStart(2, '0')}.png`)
+      return saveBlobFile(blob, `${base}-${String(currentIndex + 1).padStart(2, '0')}.png`)
     })
 
   return (
     <Modal
       title="書き出し"
-      description="すべてブラウザ内で処理されます。ファイルはどこにも送信されません。"
+      description="処理はすべてこの端末内で完結します。保存先を選んでファイルとして書き出せます。"
       onClose={() => {
         if (!busy) setOpen(false)
       }}
@@ -77,10 +76,13 @@ export function ExportDialog() {
         <button
           className="export-option"
           disabled={busy}
-          onClick={() => {
-            downloadText(serializeGlx(deck), suggestedFileName(null, deck.meta.title), 'text/plain')
-            notify('.glx を書き出しました', 'success')
-          }}
+          onClick={() =>
+            void run('.glx', async () => {
+              const state = useEditor.getState()
+              const name = suggestedFileName(state.fileName, state.deck.meta.title)
+              return saveTextFile(serializeGlx(state.deck), name, 'text/plain')
+            })
+          }
         >
           <span className="eo-icon">
             <FileJson size={17} />
@@ -98,7 +100,7 @@ export function ExportDialog() {
             void run('HTML', async () => {
               const { buildStandaloneHtml } = await import('../lib/exportHtml')
               const html = buildStandaloneHtml(deck)
-              downloadText(html, `${base}.html`, 'text/html')
+              return saveTextFile(html, `${base}.html`, 'text/html')
             })
           }
         >
@@ -117,7 +119,7 @@ export function ExportDialog() {
           onClick={() =>
             void run('PDF', async (report) => {
               const { exportDeckPdf } = await import('../lib/exportDeck')
-              await exportDeckPdf(deck, report)
+              return exportDeckPdf(deck, report)
             })
           }
         >
@@ -136,7 +138,7 @@ export function ExportDialog() {
           onClick={() =>
             void run('PNG（全スライド）', async (report) => {
               const { exportSlidesPngZip } = await import('../lib/exportDeck')
-              await exportSlidesPngZip(
+              return exportSlidesPngZip(
                 deck,
                 deck.slides.map((_, i) => i),
                 report,
@@ -235,11 +237,20 @@ export function ExportDialog() {
           <button
             className="btn sm"
             onClick={() => {
-              downloadText(serializeGlx(deck), suggestedFileName(null, deck.meta.title), 'text/plain')
-              notify('.glx を書き出しました', 'success')
+              void (async () => {
+                try {
+                  const state = useEditor.getState()
+                  const name = suggestedFileName(state.fileName, state.deck.meta.title)
+                  if (await saveTextFile(serializeGlx(state.deck), name, 'text/plain')) {
+                    notify('.glx を書き出しました', 'success')
+                  }
+                } catch (err) {
+                  notify(`書き出しに失敗しました: ${(err as Error).message}`, 'error')
+                }
+              })()
             }}
           >
-            <FileJson size={12} /> .glx をダウンロード
+            <FileJson size={12} /> .glx を書き出す
           </button>
         </div>
       </div>

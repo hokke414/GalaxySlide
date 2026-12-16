@@ -313,6 +313,18 @@ fn main() {
         .plugin(tauri_plugin_process::init())
         .manage(WatchState::default())
         .manage(PendingFile(Mutex::new(pending)))
+        .on_window_event(|window, event| {
+            if window.label() == "main"
+                && matches!(
+                    event,
+                    tauri::WindowEvent::CloseRequested { .. } | tauri::WindowEvent::Destroyed
+                )
+            {
+                if let Some(notes) = window.app_handle().get_webview_window("notes") {
+                    let _ = notes.close();
+                }
+            }
+        })
         .invoke_handler(tauri::generate_handler![
             native_take_pending_file,
             native_read_text,
