@@ -441,6 +441,67 @@ textarea:focus-visible {
 .deck-settings .grid-3 {
   gap: 10px;
 }
+.settings-switch-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+}
+.settings-switch-copy {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.settings-switch-label {
+  font-size: 11.5px;
+  font-weight: 550;
+  color: var(--text-dim);
+}
+.settings-switch-hint {
+  font-size: 10px;
+  color: var(--muted-2);
+}
+.settings-switch-input {
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+.settings-switch-track {
+  width: 34px;
+  height: 20px;
+  flex: none;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--panel-3);
+  position: relative;
+  transition: 0.14s;
+}
+.settings-switch-thumb {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--muted);
+  transition: 0.14s;
+}
+.settings-switch-input:checked + .settings-switch-track {
+  background: var(--accent-soft);
+  border-color: var(--accent-line);
+}
+.settings-switch-input:checked + .settings-switch-track .settings-switch-thumb {
+  transform: translateX(14px);
+  background: var(--accent-ink);
+}
+.settings-switch-input:focus-visible + .settings-switch-track {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
 
 /* ----------------------------------------------------------- slide list */
 
@@ -522,6 +583,7 @@ textarea:focus-visible {
 .slide-actions {
   display: flex;
   gap: 1px;
+  margin-left: auto;
   opacity: 0;
   transition: 0.13s;
 }

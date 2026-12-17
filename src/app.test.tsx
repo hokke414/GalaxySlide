@@ -23,6 +23,7 @@ afterEach(() => {
   cleanup()
   useEditor.getState().goHome()
   useEditor.getState().setShortcutsOpen(false)
+  useEditor.getState().setShowSlideNames(false)
 })
 
 describe('app shell', () => {
@@ -35,12 +36,25 @@ describe('app shell', () => {
     fireEvent.click(screen.getByText('新しいスライド'))
     await new Promise((r) => setTimeout(r, 50))
     expect(document.body.textContent).toContain('デザイン')
+    // Slide names are hidden in the sidebar by default.
+    expect(document.querySelector('.slide-name')).toBeNull()
 
     // Global deck settings live behind the entry at the top of the left panel.
     fireEvent.click(screen.getByText('全体のスライド設定'))
     expect(screen.getByRole('dialog', { name: '全体のスライド設定' })).toBeTruthy()
     expect(document.body.textContent).toContain('テーマ')
     expect(document.body.textContent).toContain('書き出し')
+
+    // Toggling the display setting shows slide names again.
+    const nameToggle = screen.getByRole('switch', {
+      name: /左サイドバーにスライド名を表示/,
+    })
+    expect(nameToggle.getAttribute('aria-checked')).toBe('false')
+    fireEvent.click(nameToggle)
+    expect(document.querySelector('.slide-name')).toBeTruthy()
+    fireEvent.click(nameToggle)
+    expect(document.querySelector('.slide-name')).toBeNull()
+
     fireEvent.click(screen.getByText('閉じる'))
     expect(screen.queryByRole('dialog', { name: '全体のスライド設定' })).toBeNull()
 

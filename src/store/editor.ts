@@ -87,6 +87,7 @@ interface EditorState {
   clipboard: Element[]
   leftOpen: boolean
   rightOpen: boolean
+  showSlideNames: boolean
   snap: boolean
   grid: boolean
 
@@ -149,6 +150,7 @@ interface EditorState {
   toggleSnap: () => void
   toggleLeft: () => void
   toggleRight: () => void
+  setShowSlideNames: (show: boolean) => void
   setPaletteOpen: (open: boolean) => void
   setShortcutsOpen: (open: boolean) => void
   setExportOpen: (open: boolean) => void
@@ -174,6 +176,25 @@ const MAX_HISTORY = 120
 let lastHistoryKey: string | null = null
 let lastHistoryAt = 0
 let toastSeq = 0
+
+const SHOW_SLIDE_NAMES_KEY = 'galaxyslide:showSlideNames'
+
+const readBoolPref = (key: string, fallback: boolean): boolean => {
+  try {
+    const raw = localStorage.getItem(key)
+    return raw === null ? fallback : raw === '1'
+  } catch {
+    return fallback
+  }
+}
+
+const writeBoolPref = (key: string, value: boolean): void => {
+  try {
+    localStorage.setItem(key, value ? '1' : '0')
+  } catch {
+    /* storage unavailable */
+  }
+}
 
 const initialDeck = createDeckFromTemplate('cover', 'Untitled deck')
 
@@ -265,6 +286,7 @@ export const useEditor = create<EditorState>((set, get) => {
     clipboard: [],
     leftOpen: true,
     rightOpen: true,
+    showSlideNames: readBoolPref(SHOW_SLIDE_NAMES_KEY, false),
     snap: true,
     grid: false,
 
@@ -881,6 +903,11 @@ export const useEditor = create<EditorState>((set, get) => {
     toggleLeft: () => set((state) => ({ leftOpen: !state.leftOpen })),
 
     toggleRight: () => set((state) => ({ rightOpen: !state.rightOpen })),
+
+    setShowSlideNames: (show) => {
+      writeBoolPref(SHOW_SLIDE_NAMES_KEY, show)
+      set({ showSlideNames: show })
+    },
 
     setPaletteOpen: (open) => set({ paletteOpen: open }),
 

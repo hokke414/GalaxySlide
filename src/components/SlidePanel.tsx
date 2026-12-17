@@ -21,6 +21,7 @@ export function SlidePanel() {
   const deleteSlide = useEditor((s) => s.deleteSlide)
   const moveSlide = useEditor((s) => s.moveSlide)
   const setView = useEditor((s) => s.setView)
+  const showSlideNames = useEditor((s) => s.showSlideNames)
 
   const [dragIndex, setDragIndex] = useState<number | null>(null)
   const [templatesOpen, setTemplatesOpen] = useState(false)
@@ -102,7 +103,7 @@ export function SlidePanel() {
                 <span className="slide-index">{String(index + 1).padStart(2, '0')}</span>
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <SlideThumb deck={deck} slide={slide} />
-                  <div className="slide-meta">
+                  <div className={`slide-meta ${showSlideNames ? '' : 'names-hidden'}`}>
                     {slide.notes?.trim() ? (
                       <StickyNote
                         size={10}
@@ -110,7 +111,9 @@ export function SlidePanel() {
                         aria-label="ノートあり"
                       />
                     ) : null}
-                    <span className="slide-name">{slide.name || `スライド ${index + 1}`}</span>
+                    {showSlideNames ? (
+                      <span className="slide-name">{slide.name || `スライド ${index + 1}`}</span>
+                    ) : null}
                     <div className="slide-actions">
                       <button
                         className="icon-btn sm"

@@ -4,6 +4,38 @@ import { THEME_PRESETS, resolveTheme } from '../model/theme'
 import type { DeckTheme } from '../model/types'
 import { ColorField, Field, Modal, Section, Slider } from './ui'
 
+function SwitchRow({
+  label,
+  hint,
+  checked,
+  onChange,
+}: {
+  label: string
+  hint?: string
+  checked: boolean
+  onChange: (checked: boolean) => void
+}) {
+  return (
+    <label className="settings-switch-row">
+      <span className="settings-switch-copy">
+        <span className="settings-switch-label">{label}</span>
+        {hint ? <span className="settings-switch-hint">{hint}</span> : null}
+      </span>
+      <input
+        type="checkbox"
+        role="switch"
+        className="settings-switch-input"
+        aria-checked={checked}
+        checked={checked}
+        onChange={(e) => onChange(e.target.checked)}
+      />
+      <span className="settings-switch-track" aria-hidden="true">
+        <span className="settings-switch-thumb" />
+      </span>
+    </label>
+  )
+}
+
 const THEME_COLORS: { key: keyof DeckTheme; label: string }[] = [
   { key: 'background', label: '背景' },
   { key: 'surface', label: 'サーフェス' },
@@ -24,6 +56,8 @@ export function DeckSettingsDialog() {
   const setDescription = useEditor((s) => s.setDeckDescription)
   const setAuthor = useEditor((s) => s.setAuthor)
   const setExportOpen = useEditor((s) => s.setExportOpen)
+  const showSlideNames = useEditor((s) => s.showSlideNames)
+  const setShowSlideNames = useEditor((s) => s.setShowSlideNames)
 
   if (!open) return null
   const theme = deck.theme
@@ -35,7 +69,7 @@ export function DeckSettingsDialog() {
   return (
     <Modal
       title="全体のスライド設定"
-      description="すべてのスライドに共通するテーマ・フォント・ドキュメントの設定です。"
+      description="すべてのスライドに共通するテーマ・フォント・表示などの設定です。"
       size="lg"
       onClose={close}
       footer={
@@ -171,6 +205,15 @@ export function DeckSettingsDialog() {
               />
             </Field>
           </div>
+        </Section>
+
+        <Section title="表示">
+          <SwitchRow
+            label="左サイドバーにスライド名を表示"
+            hint="オフの場合は番号とサムネイルだけを表示します"
+            checked={showSlideNames}
+            onChange={setShowSlideNames}
+          />
         </Section>
 
         <Section title="書き出し">
